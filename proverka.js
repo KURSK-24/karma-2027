@@ -35,13 +35,13 @@ function calc(Y, M, D, hh, mi, city) {
         Object.keys(gr).forEach(function (a) {
           if (isC && a !== 'conj') return; // правило Оксаны 19.11: к куспидам только соединения
           var ws = gr[a], tone = a === 'conj' ? 'du' : (a === 'sq' || a === 'opp' ? 'bad' : 'ok');
-          per.push({tone: tone, t: ws[0].s, ws: ws.map(function (w) { return [w.s, w.e]; }), d: ws.map(function (w) { return rg(w.s, w.e); }).join('; '),
+          per.push({T: T, k: tg[0], why: tg[1], a: a, tone: tone, t: ws[0].s, ws: ws.map(function (w) { return [w.s, w.e]; }), d: ws.map(function (w) { return rg(w.s, w.e); }).join('; '),
             ti: PNR[T] + ' ' + ASY[a] + ' ' + 'к ' + (isC ? 'куспиду ' + tg[0].slice(4) + ' дома' : PNG[tg[0]] + ' (' + tg[1] + ')')});
         });
       });
     });
     per.sort(function (a, b) { return a.t - b.t; });
-    out.push({s: s, per: per});
+    out.push({s: s, per: per, targets: targets});
   });
   return {P: P, C: C, H: H, out: out};
 }

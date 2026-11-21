@@ -1,0 +1,71 @@
+/* PDF «Прогноз 2027 по сфере» в оформлении образца «Работа» (obrazec-990/build4.py), 22.11.2026 */
+@page{size:206.4mm 292.1mm;margin:64pt 42pt 70pt;background:#111E23}
+@page{@top-right{content:"О К С А Н А  ·  А С Т Р О Л О Г";font-family:Arial,sans-serif;font-size:7pt;color:#9EA3A1;vertical-align:bottom;padding-bottom:22pt}
+ @bottom-left{content:counter(page, decimal-leading-zero) " | @oksmirnova.astrolog";font-family:Arial,sans-serif;font-size:9pt;color:#EBE6DB;vertical-align:top;padding-top:36pt}}
+@page full{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}}
+*{box-sizing:border-box}
+html,body{background:#111E23;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:#ECE6DC;font-family:Manrope,Arial,sans-serif;font-weight:300;font-size:14.2pt;line-height:1.5}
+#err{color:#f08a8a}#err:empty{display:none}
+p{margin:0 0 9pt;orphans:3;widows:3}
+.mk{font-size:1pt;line-height:1pt;color:#111E23;height:1pt;overflow:hidden}
+.kick{font-family:Manrope;font-weight:500;font-size:7.5pt;letter-spacing:2.6pt;color:#D9D2C6;display:flex;align-items:center;gap:8pt;margin-bottom:8pt}
+.kick .kl{width:52pt;height:1px;background:#B89A78}
+.kick .st{color:#E8CFA8;font-size:9pt}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12pt}
+h2{font-family:"Playfair Display",serif;font-weight:600;font-size:33pt;line-height:1.08;margin:0;color:#F1EADF;text-transform:uppercase}
+.also{font-size:11pt;color:#B9B2A6;margin:8pt 0 0}
+.gl{width:150pt;height:1px;background:#8E7A63;margin:14pt 0 18pt}
+.badge{flex:none;width:92pt;height:92pt;border-radius:50%;border:1px solid rgba(217,180,143,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 6pt #111E23,0 0 0 7pt rgba(217,180,143,.22)}
+.badge i{font-family:"Playfair Display",serif;font-style:italic;font-size:24pt;line-height:1;color:#E2BE97}
+.badge i.h{color:#D49A87}
+.badge img{width:62pt;margin-top:4pt}
+h3{font-family:"Playfair Display",serif;font-style:italic;font-weight:400;font-size:24pt;color:#DDB892;margin:16pt 0 8pt;display:flex;align-items:center;gap:10pt;break-after:avoid}
+h3:after{content:"";flex:1;max-width:150pt;height:1px;background:#8E7A63}
+h3.q{font-size:20pt;line-height:1.25;display:block}
+h3.q:after{display:none}
+.card{background:#1A2B31;border:1px solid rgba(217,180,143,.32);border-radius:13pt;padding:16pt 18pt;margin:0 0 14pt;break-inside:avoid}
+.card .t{font-family:"Playfair Display",serif;font-style:italic;font-size:21pt;color:#F1EADF;margin-bottom:8pt}
+.pill{display:inline-block;border-radius:20pt;padding:5pt 14pt;font-family:Manrope;font-weight:700;font-size:8pt;letter-spacing:2pt;color:#1B2226}
+.pill.g{background:linear-gradient(90deg,#F2DEC6,#D2AE88)}
+.pill.h{background:#D69C88}
+.pill.d{background:#C9C2B4}
+.dp{display:table;border:1px solid #CDAF8D;border-radius:20pt;padding:5pt 14pt;margin-top:8pt;font-family:Manrope;font-weight:700;font-size:12.5pt;color:#F1EADF}
+.dp.h{border-color:#D69C88}
+.dp svg{margin-right:6pt}
+ul.st{list-style:none;margin:0;padding:0}
+ul.st li{position:relative;padding-left:26pt;margin:0 0 9pt;break-inside:avoid}
+ul.st li:before{content:"✦";position:absolute;left:2pt;top:0;color:#F0D8B4;font-size:12pt}
+ul.st.h li:before{color:#D69C88}
+.quote{background:linear-gradient(90deg,#F1DCC3,#D3B08B);border-radius:16pt;padding:18pt 22pt;margin:6pt 0 16pt;color:#1E2226;font-family:"Playfair Display",serif;font-style:italic;font-weight:500;font-size:19pt;line-height:1.35;position:relative;break-inside:avoid}
+.quote:after{content:"✦";position:absolute;right:14pt;top:10pt;font-size:10pt;color:#8A6A4C;font-style:normal}
+.recs .r{display:flex;gap:14pt;padding:10pt 0;border-bottom:1px solid rgba(236,230,220,.18);break-inside:avoid}
+.recs .n{flex:none;width:30pt;height:30pt;border-radius:50%;background:linear-gradient(135deg,#F2DEC6,#CFAA83);color:#1E2226;font-family:Manrope;font-weight:600;font-size:10.5pt;display:flex;align-items:center;justify-content:center;margin-top:3pt}
+.recs b{font-weight:700;color:#E9C9A1}
+.toc{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(236,230,220,.2);padding:6pt 0;font-weight:400;font-size:13pt}
+.toc .pn,.nrow .pn{font-family:"Playfair Display",serif;font-style:italic;font-size:17pt;color:#DDB892}
+.nrow{display:flex;align-items:center;gap:12pt;border-bottom:1px solid rgba(236,230,220,.2);padding:6pt 0;font-size:13pt;font-weight:400;break-inside:avoid}
+.nrow .c{flex:none;width:24pt;height:24pt;border-radius:50%;background:linear-gradient(135deg,#F2DEC6,#CFAA83);color:#1E2226;font-weight:600;font-size:9.5pt;display:flex;align-items:center;justify-content:center}
+.nrow .c.h{background:#D69C88}
+.nrow .c.d{background:#C9C2B4}
+.nrow .tx{flex:1}
+.orn{width:110pt;margin:2pt 0 12pt}
+.newp{break-before:page}
+.top{break-inside:avoid}
+.per{margin-top:26pt}
+.per.first{margin-top:0}
+/* полностраничные листы */
+.fp{page:full;width:206.4mm;height:292.1mm;position:relative;overflow:hidden;background:#111E23;break-before:page;break-after:page}
+.fp.first{break-before:auto}
+.lv1{position:absolute;right:0;top:0;width:162pt}
+.lv2{position:absolute;left:0;bottom:0;width:256pt}
+.arch{position:absolute;border-radius:150pt 150pt 14pt 14pt;overflow:hidden}
+.arch img{width:100%;height:100%;object-fit:cover}
+.archl{position:absolute;border:1px solid rgba(217,180,143,.45);border-radius:170pt 170pt 18pt 18pt}
+.ring{position:absolute;border:1px solid rgba(217,180,143,.35);border-radius:50%}
+.sk{font-family:Manrope;font-weight:500;font-size:8pt;letter-spacing:3pt;color:#E7E0D4;display:flex;align-items:center;gap:10pt}
+.sk .kl{height:1px;background:#B89A78;flex:none}
+.big{font-family:"Playfair Display",serif;font-weight:600;color:#F1EADF;line-height:1;text-transform:uppercase}
+.it{font-family:"Playfair Display",serif;font-style:italic;color:#DDB892;line-height:1.1}
+.pillc{display:inline-block;border-radius:20pt;padding:9pt 22pt;background:linear-gradient(90deg,#F2DEC6,#D2AE88);color:#1E2226;font-family:Manrope;font-weight:500;font-size:11pt}
+.handle{position:absolute;left:40pt;bottom:30pt;font-family:Manrope;font-size:8.5pt;color:#E7E0D4}
