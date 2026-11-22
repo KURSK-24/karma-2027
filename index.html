@@ -253,7 +253,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--wine);font-weight:700}
   function seeCheck(){
     var edge = window.innerHeight * 0.6;
     [['s-task','see_task']].forEach(function(s){ var el = document.getElementById(s[0]); if(el && !seen[s[1]] && el.getBoundingClientRect().top < edge){ seen[s[1]] = 1; goal(s[1]); } });
-    if(!seen.see_paid) document.querySelectorAll('.sph-x:not([hidden]) .paid, #offer:not([hidden])').forEach(function(el){ if(!seen.see_paid && el.getBoundingClientRect().top < edge){ seen.see_paid = 1; goal('see_paid'); } });
+    if(!seen.see_paid) document.querySelectorAll('.paid, #offer:not([hidden])').forEach(function(el){ if(!seen.see_paid && el.offsetParent && el.getBoundingClientRect().top < window.innerHeight * 0.85){ seen.see_paid = 1; goal('see_paid'); } });
   }
   window.addEventListener('scroll', function(){ if(!document.getElementById('res').hidden) seeCheck(); }, {passive:true});
   window.__g = function(p){ goal(p === 'money' ? 'click_money' : 'click_year'); return true; };
