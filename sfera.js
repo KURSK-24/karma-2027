@@ -25,6 +25,19 @@
   var CAL = '<svg width="10" height="10" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="#D9B48F" stroke-width="1.4"/><line x1="2" y1="6.5" x2="14" y2="6.5" stroke="#D9B48F" stroke-width="1.4"/><line x1="5.5" y1="1.5" x2="5.5" y2="4" stroke="#D9B48F" stroke-width="1.4"/><line x1="10.5" y1="1.5" x2="10.5" y2="4" stroke="#D9B48F" stroke-width="1.4"/></svg>';
   var SIGN_IN = ['в Овне', 'в Тельце', 'в Близнецах', 'в Раке', 'во Льве', 'в Деве', 'в Весах', 'в Скорпионе', 'в Стрельце', 'в Козероге', 'в Водолее', 'в Рыбах'];
   var CUSPN = {1: 'ASC', 4: 'IC', 7: 'DSC', 10: 'MC'};
+  var PL10 = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  function calcSolar(Y, M, D, hh, mi, city) {
+    var utc = localToUtc(Y, M, D, hh, mi, city[3]), nat = new Date(utc), sunLon = lonOf('Sun', nat);
+    var yr = M >= 7 ? 2026 : 2027;
+    var sr = A.SearchSunLongitude(sunLon, new Date(Date.UTC(yr, M - 1, D) - 5 * 864e5), 15).date;
+    var C = placidus(sr, city[1], city[2]), P = {};
+    PL10.forEach(function (b) { P[b] = topoLon(b, sr, city[1], city[2]); });
+    return {date: sr, C: C, P: P, H: function (l) { return houseOfCusps(C, l); }, asc: sgn(C[0])};
+  }
+  function fmtDT(d, zone) {
+    return new Intl.DateTimeFormat('ru-RU', {timeZone: zone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}).format(d).replace(',', ' ·');
+  }
+  var S = calcSolar(+dd[0], +dd[1], +dd[2], +tt[0], +tt[1], city);
 
   // название цели транзита в стиле образца: «Нептун в 10 доме», «Юпитер, управитель 10 дома», «MC»
   function tgName(k, why) {
@@ -100,7 +113,7 @@
   var qa = ANS[SP] ? ANS[SP](O.per) : [];
   var M = marsDays();
   var TT = L.title.toUpperCase() + ' В 2027 ГОДУ';
-  var TOCL = [['Вопросы, которые могут Вас волновать', 'qa'], [L.title + ' в 2027 году', 'over']];
+  var TOCL = [['Вопросы, которые могут Вас волновать', 'qa'], [L.title + ' в 2027 году', 'over'], ['Соляр: общий прогноз и сфера', 'sol']];
   if (GOOD.length) TOCL.push(['Самые благоприятные периоды', 'good']);
   if (DUAL.length) TOCL.push(['Дуальные периоды: и шанс, и проверка', 'dual']);
   if (HARD.length) TOCL.push(['Самые напряжённые периоды', 'hard']);
@@ -145,6 +158,31 @@
   // обзор сферы
   h += '<div class="newp">' + mk('over') + head('ПРОГНОЗ ПО СФЕРЕ', TT) + '<div class="quote">' + e(q1) + '</div>' + over.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
     (q2 ? '<div class="quote">' + e(q2) + '</div>' : '') + (evs.length ? '<h3>В целом в этой сфере возможны</h3><ul class="st">' + evs.map(function (x) { return '<li>' + e(x) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+  // соляр: общий прогноз на год и по выбранной сфере
+  var sunH = S.H(S.P.Sun), solIn = PL10.filter(function (b) { return s.h.indexOf(S.H(S.P[b])) >= 0; });
+  var scSign = sgn(S.C[main - 1]), srul = RULER[scSign], srulH = S.H(S.P[srul]);
+  h += '<div class="newp">' + mk('sol') + head('ДОПОЛНЕНИЕ · СОЛЯР', 'СОЛЯР: ОБЩИЙ ФОН И ' + L.title.toUpperCase()) +
+    '<p class="also" style="margin:0 0 12pt">Ваш соляр включается <b>' + e(fmtDT(S.date, city[3])) + '</b> и действует 365 дней, до следующего дня рождения</p>' +
+    '<h3>Общий фон года: Асцендент соляра ' + SIGN_IN[S.asc] + '</h3>' +
+    (ASC_TXT[S.asc] || []).map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+    '<h3>Главный фокус года: Солнце соляра в ' + sunH + ' доме</h3>' +
+    ((PL_SOL.Sun && PL_SOL.Sun[sunH]) ? PL_SOL.Sun[sunH].p.slice(0, 3).map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') : '');
+  if (solIn.length) {
+    solIn.forEach(function (b) {
+      var hh = S.H(S.P[b]), x = (PL_SOL[b] || {})[hh];
+      if (!x) return;
+      h += '<h3>' + PNR[b] + ' в ' + hh + ' доме соляра</h3>' +
+        x.p.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+        (x.r && x.r.length ? '<h3>Рекомендации по соляру</h3><ul class="st">' + x.r.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '');
+    });
+  } else {
+    var xr = (PL_SOL[srul] || {})[srulH];
+    h += '<h3>Главный дом сферы в соляре (' + main + ' дом) ' + SIGN_IN[scSign] + '</h3>' +
+      '<p>Планет соляра прямо в ' + s.h.join(' и ') + ' доме в этом году нет. Главный акцент сферы задаёт управитель ' + main + ' дома соляра - ' + PNR[srul] + ', который стоит ' + SIGN_IN[sgn(S.P[srul])] + ' в ' + srulH + ' доме соляра</p>' +
+      (xr ? xr.p.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+        (xr.r && xr.r.length ? '<h3>Рекомендации по соляру</h3><ul class="st">' + xr.r.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '') : '');
+  }
+  h += '<div class="quote">Соляр показывает общую картину и задачи вашего личного года. Дальше смотрите точные даты периодов (транзиты), когда действовать, а когда подстраховаться</div></div>';
   // периоды
   if (GOOD.length) h += divider('САМЫЕ<br>БЛАГОПРИЯТНЫЕ', 'p107_799.jpg', 'good') + GOOD.map(function (g, i) { return period(g, i, 'ok'); }).join('');
   if (DUAL.length) h += '<div class="newp">' + mk('dual') + '<p style="font-size:12.5pt;color:#B9B2A6">Дуальные периоды несут и шанс, и проверку: многое зависит от того, как Вы их используете</p>' + DUAL.map(function (g, i) { return period(g, i, 'du'); }).join('') + '</div>';

@@ -195,6 +195,11 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
 .hl b{color:var(--wine)}
 .hook{font-size:16px;line-height:1.55;margin:0 0 12px;color:var(--txt)}
 .offer-more{display:block;text-align:center;margin-top:10px;font-size:14px;color:var(--wine);font-weight:700}
+.pdfprev{margin:18px 0 6px}
+.pdfprev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pdfprev-grid figure{margin:0;background:#111E23;border-radius:12px;overflow:hidden;border:1px solid rgba(201,160,99,.45);box-shadow:0 8px 20px rgba(17,30,35,.18)}
+.pdfprev-grid img{width:100%;display:block;aspect-ratio:1057/1495;object-fit:cover}
+.pdfprev-grid figcaption{font-size:11.5px;line-height:1.25;color:#ECE6DC;text-align:center;padding:6px 4px;font-weight:600}
 </style>
 </head>
 <body>
@@ -284,11 +289,21 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
 
   <section class="card gsteps">
     <h2>Что нужно для прогноза</h2>
-    <div class="step"><b>1</b><p><span>Ваш космический паспорт</span>Дата, точное время и место рождения. У подруги, родившейся в тот же день, год сложится по-другому. Без точного времени рождения я прогноз не делаю</p></div>
+    <div class="step"><b>1</b><p><span>Ваш космический паспорт</span>Дата, время и место рождения. Желательно знать время (подойдёт даже примерное, например «около 8 утра»). У подруги, родившейся в тот же день, год сложится по-другому</p></div>
     <p class="quote">Это не приговор, а карта. Прогноз это план действий, а не гадание на кофейной гуще</p>
   </section>
 
   <figure class="otz otz-one"><img src="img/otzyv-8.jpg" width="1029" height="962" alt="Клиентка пишет про транзит Урана по восьмому дому и обучение" loading="lazy"><figcaption>Транзиты в жизни: клиентка узнала свой транзит Урана по восьмому дому, «началось это у меня уже»</figcaption></figure>
+
+  <section class="card pdfprev">
+    <h2>Как выглядит ваш готовый PDF-прогноз</h2>
+    <p style="font-size:14.5px;color:var(--mut);margin:0 0 4px">Персональный файл на 20+ страниц с вашим соляром года, точными датами периодов и компенсаторикой - приходит в Telegram через минуту после оплаты</p>
+    <div class="pdfprev-grid">
+      <figure><img src="img/pdf-prev-1.jpg" alt="Обложка персонального PDF-прогноза"><figcaption>Ваша обложка</figcaption></figure>
+      <figure><img src="img/pdf-prev-2.jpg" alt="Личный соляр на 2027 год"><figcaption>Соляр года</figcaption></figure>
+      <figure><img src="img/pdf-prev-3.jpg" alt="Периоды с точными датами и шагами"><figcaption>Даты и шаги</figcaption></figure>
+    </div>
+  </section>
 
   <h2 id="tarify" style="text-align:center;margin-top:26px;scroll-margin-top:16px">Выберите формат</h2>
   <p class="format-intro">Одна сфера, все сферы или личный разбор Оксаны</p>
@@ -300,17 +315,17 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
       <p class="for" id="oneFor">Можно разобрать только одну сферу, ту, что волнует больше всего</p>
     </div>
     <ul class="ch">
-      <li><b>что будет в этой сфере в 2027:</b> рост, перемены или спокойный год</li>
+      <li><b>ваш соляр на 2027 год:</b> общий настрой года и прогноз по выбранной сфере</li>
       <li><b>ответы на главные вопросы сферы:</b> будет ли рост дохода, перемены на работе, новые знакомства, переезд</li>
-      <li><b>что делать:</b> простые советы по моей методике</li>
-      <li><b>даты</b> удачных и сложных месяцев</li>
+      <li><b>даты</b> удачных, переломных и сложных месяцев + активные дни</li>
+      <li><b>что делать (компенсаторика):</b> простые шаги по моей методике</li>
     </ul>
     <p class="tar-limit"><b>В PDF входит только одна сфера.</b> Остальные сферы, голосовой разбор Оксаны и обратная связь не включены</p>
     <p class="hl">Файл по моей методике, по вашей карте. <b>PDF-файл придёт в Telegram через минуту</b> после оплаты и анкеты</p>
-    <p class="tar-data"><b>Нужны дата, точное время и место рождения</b></p>
+    <p class="tar-data"><b>Нужны дата, время (подойдёт примерное) и город рождения.</b> Если совсем не знаете время, после оплаты разберёмся вручную или вернём деньги</p>
     <div class="pick-sp" id="pickSp"><p class="tar-data"><b>Какую сферу разобрать?</b> Нажмите на неё, откроется бот с оплатой</p><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-1794958425984" target="_blank" rel="noopener" onclick="g('buy_sphere')">Деньги · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-1794959486b3fb9c3e7e13" target="_blank" rel="noopener" onclick="g('buy_sphere')">Работа · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-179495956205a1df7483a7" target="_blank" rel="noopener" onclick="g('buy_sphere')">Отношения · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-1794959580c4a3fb67d6e6" target="_blank" rel="noopener" onclick="g('buy_sphere')">Семья и жильё · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-179495960951ba869be719" target="_blank" rel="noopener" onclick="g('buy_sphere')">Дети · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-1794959626fa6f3c972336" target="_blank" rel="noopener" onclick="g('buy_sphere')">Здоровье · 450 ₽</a><a class="btn ghost" style="margin:0 0 8px" href="https://t.me/Karma_Task2027_bot?start=dl-1795174954b5822eb4f88a" target="_blank" rel="noopener" onclick="g('buy_sphere')">Поездки и обучение · 450 ₽</a></div>
     <a class="btn" id="oneBtn" style="display:none" href="#pickSp" target="_blank" rel="noopener" data-tg="year_one" onclick="g('buy_sphere')">Узнать свой 2027 · 450 ₽</a>
-    <p class="tg-note order-note"><b>Как заказать</b>🤖 Откроется бот Оксаны в Telegram: нажмите «Запустить», там кнопка оплаты. После оплаты бот попросит дату, время и город рождения</p>
+    <p class="tg-note order-note"><b>Как заказать</b>🤖 Откроется бот Оксаны в Telegram: нажмите «Запустить» и оплатите. После оплаты бот попросит дату, время и город рождения и через минуту пришлёт PDF</p>
   <a class="back-sph" href="#voprosy" onclick="g('back_sphere')">← Выбрать другую сферу</a>
   </section>
 
@@ -321,13 +336,14 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
       <p class="for">Весь 2027 год в одном файле. По отдельности 3 150 ₽</p>
     </div>
     <ul class="ch">
+      <li><b>ваш личный соляр на 2027 год:</b> общий фон года, главные события и проверки</li>
       <li><b>что будет во всех 7 сферах:</b> деньги, работа, отношения, семья и жильё, дети, здоровье, поездки и обучение</li>
       <li><b>что делать</b> в каждой сфере</li>
       <li><b>как пользоваться соляром</b> и 12 дней запуска года</li>
     </ul>
     <p class="tar-limit">Этого нет в PDF по одной сфере. Без моего голосового разбора и обратной связи</p>
     <p class="hl">Файл по моей методике, по вашей карте. <b>PDF-файл придёт в Telegram через минуту</b> после оплаты и анкеты</p>
-    <p class="tar-data"><b>Нужны дата, точное время и место рождения</b></p>
+    <p class="tar-data"><b>Нужны дата, время (подойдёт примерное) и город рождения.</b> Если совсем не знаете время, после оплаты разберёмся вручную или вернём деньги</p>
     <a class="btn" href="https://t.me/Karma_Task2027_bot?start=dl-17951752346aaa6dcb9617" target="_blank" rel="noopener" data-tg="year_pdf" onclick="g('buy_pdf')">Узнать весь свой 2027 · 1 990 ₽</a>
   </section>
 
@@ -338,6 +354,7 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
       <span class="tar-label">03 · Лично с Оксаной · голосовой разбор + PDF</span>
       <h3>Прогноз на 2027 год</h3>
       <p class="for">Все сферы года, голосовой разбор и ответы на ваши вопросы</p>
+      <div class="price">7 990 ₽</div>
     </div>
     <ul class="ch">
       <li>главная тема и главные проверки года по соляру: что вообще возможно в 2027</li>
@@ -346,10 +363,10 @@ blockquote{margin:10px 0 12px;padding:12px 14px;background:var(--cream);border-l
       <li>компенсаторика на год и практика запуска года</li>
       
       <li>обратная связь в переписке по вопросам к разбору</li>
-      <li>нужны дата, точное время и место рождения, без точного времени прогноз не делаю</li>
+      <li>нужны дата, время (желательно точное) и место рождения</li>
     </ul>
     <p class="hl"><b>Мой голосовой разбор 40-60 минут:</b> связываю сферы между собой и объясняю, что делать в вашей ситуации. PDF на весь год тоже входит</p>
-    <a class="btn" href="https://t.me/Karma_Task2027_bot?start=dl-17951754248c491faf315e" target="_blank" data-tg="year_full" onclick="g('buy_year')">Хочу персональный прогноз на 2027</a>
+    <a class="btn" href="https://t.me/Karma_Task2027_bot?start=dl-17951754248c491faf315e" target="_blank" data-tg="year_full" onclick="g('buy_year')">Заказать личный прогноз на 2027 · 7 990 ₽</a>
     <p class="upsell">Хотите ещё и разбор своего денежного потенциала по натальной карте на всю жизнь? Это <a href="money.html">«Мой денежный год 2027»</a>, в нём уже есть этот полный прогноз</p>
   </section>
 
@@ -445,7 +462,7 @@ function g(n){ try{ if(window.ym && window.YM_ID){ ym(window.YM_ID,'reachGoal',n
 (function(){
   var B='https://t.me/Karma_Task2027_bot?start=dl-', DL={'Деньги':'1794958425984','Работа':'1794959486b3fb9c3e7e13','Отношения':'179495956205a1df7483a7','Семья и жильё':'1794959580c4a3fb67d6e6','Дети':'179495960951ba869be719','Здоровье':'1794959626fa6f3c972336','Поездки и обучение':'1795174954b5822eb4f88a'};
   var FIX={year_pdf:'17951752346aaa6dcb9617', year_full:'17951754248c491faf315e', money_full:'17951754990f4982e73365'};
-  var NOTE='🤖 Откроется бот Оксаны в Telegram: нажмите «Запустить», там кнопка оплаты. После оплаты бот попросит дату, время и город рождения';
+  var NOTE='🤖 Откроется бот Оксаны в Telegram: нажмите «Запустить» и оплатите. После оплаты бот попросит дату, время и город рождения';
   function note(a){ var n=a.nextElementSibling; if(n && n.classList.contains('tg-note')){ n.innerHTML = n.classList.contains('order-note') ? '<b>Как заказать</b>'+NOTE : NOTE; } }
   var old=window.__setTg;
   window.__setTg=function(){ try{old&&old()}catch(e){}

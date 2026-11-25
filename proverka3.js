@@ -43,7 +43,11 @@ render = function (r, label) {
     var inS = PL10.filter(function (b) { return o.s.h.indexOf(S.H(S.P[b])) >= 0; });
     h += '<div class="sf ' + (oi % 2 ? 'sf-dark' : 'sf-light') + '"><div class="sfh">' + EMO[o.s.id] + ' ' + o.s.t.toUpperCase() + '</div>';
     if (inS.length) h += inS.map(function (b) { var hh = S.H(S.P[b]); var x = (PL_SOL[b] || {})[hh], t = x ? (x.p.filter(function (q) { return /^Очень часто/.test(q); })[0] || x.p[0]) : ''; return '<p><b>' + PN_R[b] + ' в ' + hh + ' доме соляра.</b> ' + esc(t) + '</p>'; }).join('');
-    else h += '<p>Планет соляра в этой сфере нет. Сфера в 2027 спокойная, без главных событий года, а её оттенки покажут периоды ниже</p>';
+    else {
+      var scSign = sgn(S.C[o.s.main - 1]), srul = RULER[scSign], srulH = S.H(S.P[srul]);
+      var xr = (PL_SOL[srul] || {})[srulH], xt = xr ? (xr.p.filter(function (q) { return /^Очень часто/.test(q); })[0] || xr.p[0]) : '';
+      h += '<p><b>Главный дом сферы (' + o.s.main + ' дом соляра) ' + (scSign === 4 ? 'во ' : 'в ') + SIGN_IN[scSign] + ', его управитель ' + PN_R[srul] + ' в ' + srulH + ' доме соляра.</b> ' + esc(xt) + '</p>';
+    }
     h += '<p class="qh">ВОПРОСЫ, КОТОРЫЕ МОГУТ ВАС ВОЛНОВАТЬ</p><p class="lead2">Выберите самый близкий вам</p>' + ANS[o.s.id](o.per).map(function (q) { return '<p class="q">💬 «' + q[0] + '»</p><p>' + esc(q[1]) + '</p>'; }).join('') + '</div>';
   });
   h += '</section>';
