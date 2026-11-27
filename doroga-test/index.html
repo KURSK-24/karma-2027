@@ -258,7 +258,10 @@ function build(o){
   var order=fresh.concat(cont);for(var j=0;j<order.length&&acts.length<2;j++)take(order[j]);
   for(j=0;j<order.length&&acts.length<2;j++)take(order[j]);
   for(j=0;acts.length<2&&j<FILL.length*2;j++){var f=FILL[(m+j)%FILL.length][0];if(acts.indexOf(f)<0)acts.push(f)}
-  months.push({m:m,tone:tone,fresh:fresh.slice(0,3),cont:cont.slice(0,2),acts:acts})}
+  var shF=fresh.slice(0,3),shC=cont.slice(0,2);
+  ['up','care'].forEach(function(z){var need=(z==='up'?up:care)>0,has=shF.concat(shC).some(function(x){return x.tone===z&&tn.indexOf(x)>=0});
+   if(need&&!has){var y=tn.filter(function(x){return x.tone===z})[0];if(y){if(fresh.indexOf(y)>=0)shF.push(y);else shC.push(y)}}});
+  months.push({m:m,tone:tone,fresh:shF,cont:shC,acts:acts})}
  return {full:full,months:months,o:o}}
 
 // ---------- отрисовка ----------
