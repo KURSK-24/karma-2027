@@ -1,0 +1,248 @@
+// PDF «Код спокойствия 2027» (Тревога 2027) по любой дате, 28.11.2026
+// trevoga.html?d=1979-05-24&t=00:55&c=Саратов&sp=money&tar=full&name=Елена[&toc={...}]
+// Расчёт и тексты периодов - движок и библиотека Кармы (метод Оксаны: соляр, транзиты с её орбисами, компенсаторика).
+// Подача через тревогу и связанные сферы - тексты калькулятора «Тревога 2027» (tdata.js, tvy.js)
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var SP = Q.get('sp') || 'money', TAR = Q.get('tar') === 'full' ? 'full' : 'sfera', NAME = (Q.get('name') || '').trim(), TOC = {};
+  try { TOC = JSON.parse(Q.get('toc') || '{}'); } catch (e) { TOC = {}; }
+  var err = document.getElementById('err');
+  function fail(m) { err.textContent = m; }
+  var TS = TSPH.filter(function (s) { return s.id === SP; })[0], VS = V_SPH[SP];
+  if (!TS) return fail('Неизвестная сфера');
+  var dd = (Q.get('d') || '').split('-'), tt = (Q.get('t') || '').split(':'), cn = (Q.get('c') || '').trim().toLowerCase().replace(/ё/g, 'е');
+  if (dd.length !== 3 || tt.length !== 2) return fail('Нужны дата и точное время рождения');
+  var city = null; CITIES.forEach(function (c) { if (!city && c[0].toLowerCase().replace(/ё/g, 'е') === cn) city = c; });
+  if (!city) CITIES.some(function (c) { if (c[0].toLowerCase().replace(/ё/g, 'е').indexOf(cn + ' (') === 0) { city = c; return true; } });
+  if (!city) return fail('Город не найден: ' + Q.get('c'));
+  var LIBMAP = {money: 'money', work: 'work', love: 'love', home: 'home', rest: 'health', self: null};
+  var HLIB = {1: 'health', 2: 'money', 3: 'travel', 4: 'home', 5: 'kids', 6: 'health', 7: 'love', 8: 'money', 9: 'travel', 10: 'work', 11: null, 12: null};
+  var L = LIBMAP[SP] ? LIBS[LIBMAP[SP]] : null;
+
+  // 1) натал и связанные сферы по алгоритму калькулятора «Тревога»
+  SPH.length = 0;
+  SPH.push({id: 'T', t: VS.t, h: TS.h, main: TS.main});
+  var Y = +dd[0], M = +dd[1], D = +dd[2], hh = +tt[0], mi = +tt[1];
+  var r0 = calc(Y, M, D, hh, mi, city), C = r0.C, P = r0.P, H = r0.H;
+  function inS(h) { return TS.h.indexOf(h) >= 0; }
+  var mainSign = sgn(C[TS.main - 1]), ruler = RULER[mainSign], rH = H(P[ruler]);
+  var t1 = new Date(Date.UTC(2027, 1, 1)), t2 = new Date(Date.UTC(2027, 10, 1));
+  var tr = {Saturn: [H(lonOf('Saturn', t1)), H(lonOf('Saturn', t2))], Jupiter: [H(lonOf('Jupiter', t1)), H(lonOf('Jupiter', t2))], Pluto: [H(lonOf('Pluto', t1)), H(lonOf('Pluto', t2))], NN: [H(meanNode(t1)), H(meanNode(t2))]};
+  var cand = [[rH, 'ruler'], [tr.Saturn[0], 'Saturn'], [tr.NN[0], 'NN'], [tr.Pluto[0], 'Pluto'], [tr.Jupiter[1], 'Jupiter'], [tr.Jupiter[0], 'Jupiter']], links = [], why = {};
+  cand.forEach(function (c) { var h = c[0]; if (!inS(h) && links.indexOf(h) < 0 && links.length < 3) { links.push(h); why[h] = c[1]; } });
+  for (var k = 1; links.length < 3 && k <= 12; k++) { var h2 = ((TS.main - 1 + k * 4) % 12) + 1; if (!inS(h2) && links.indexOf(h2) < 0) { links.push(h2); why[h2] = 'tri'; } }
+  // 2) периоды главной сферы и каждой связанной
+  links.forEach(function (h) { SPH.push({id: 'H' + h, t: HN[h], h: [h], main: h}); });
+  var r = calc(Y, M, D, hh, mi, city);
+  var O = r.out.filter(function (o) { return o.s.id === 'T'; })[0];
+  function per(h) { return r.out.filter(function (o) { return o.s.id === 'H' + h; })[0].per; }
+
+  var META = dd[2] + '.' + dd[1] + '.' + dd[0] + ' · ' + Q.get('t') + ' · ' + city[0];
+  var SPACED = (NAME ? NAME.toUpperCase().split('').join(' ') + '  ·  ' : '') + '2 0 2 7';
+  function e(s) { return String(s).replace(/[.\s]+$/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function dmy(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); }
+  function mk(k) { return '<div class="mk">§' + k + '§</div>'; }
+  function pg(k) { return TOC[k] ? pad(TOC[k]) : '··'; }
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
+  function plural(n, a, b, c) { var m = n % 100, l = n % 10; return n + ' ' + (m > 10 && m < 20 ? c : l === 1 ? a : l >= 2 && l <= 4 ? b : c); }
+  var CAL = '<svg width="10" height="10" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="#D9B48F" stroke-width="1.4"/><line x1="2" y1="6.5" x2="14" y2="6.5" stroke="#D9B48F" stroke-width="1.4"/></svg>';
+  var SIGN_IN = ['в Овне', 'в Тельце', 'в Близнецах', 'в Раке', 'во Льве', 'в Деве', 'в Весах', 'в Скорпионе', 'в Стрельце', 'в Козероге', 'в Водолее', 'в Рыбах'];
+  var CUSPN = {1: 'ASC', 4: 'IC', 7: 'DSC', 10: 'MC'};
+  var PL10 = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+  var SPHIN = 'в сфере «' + VS.t + '»';
+  function tgName(k, w) {
+    if (k.indexOf('CUSP') === 0) { var n = +k.slice(4); return CUSPN[n] || 'куспид ' + n + ' дома'; }
+    return PNR[k] + (/^управитель/.test(w) ? ', ' + w : ' ' + w.replace(/^стоит /, ''));
+  }
+  function title(p) { return PNR[p.T] + ' ' + ASY[p.a] + ' ' + tgName(p.k, p.why); }
+  function dates(ps) { var ws = []; ps.forEach(function (p) { p.ws.forEach(function (w) { ws.push(w); }); }); ws.sort(function (x, y) { return x[0] - y[0]; }); var out = []; ws.forEach(function (w) { var s = dmy(w[0]) + ' - ' + dmy(w[1]); if (out.indexOf(s) < 0) out.push(s); }); return out; }
+  function libFor(T, tone) { if (L) return L.lib[T][tone]; if (SP === 'self') return V_PER_SELF[tone]; return null; }
+  function groups(ps, tone) {
+    var g = {}, order = [];
+    ps.filter(function (p) { return p.tone === tone; }).forEach(function (p) { if (!g[p.T]) { g[p.T] = []; order.push(p.T); } g[p.T].push(p); });
+    return order.map(function (T, i) { return {id: tone + i, T: T, ps: g[T], L: libFor(T, tone)}; });
+  }
+  var GOOD = groups(O.per, 'ok'), DUAL = groups(O.per, 'du'), HARD = groups(O.per, 'bad');
+  function head(kick, t, num, cls) {
+    return '<div class="head"><div><div class="kick">' + kick + ' <span class="kl"></span><span class="st">✦</span></div><h2>' + e(t) + '</h2><div class="gl"></div></div>' +
+      '<div class="badge">' + (num ? '<i class="' + (cls || '') + '">' + num + '</i>' : '') + '<img src="img/pdf/p2_25.png"></div></div>';
+  }
+  // компенсаторика: «Сфера» - по 2 действия на каждый трудный период, полный - все
+  var KOMP = L ? L.komp : V_KOMP_SELF;
+  var kI = 0;
+  function two() { var a = [KOMP[kI % KOMP.length], KOMP[(kI + 1) % KOMP.length]]; kI += 2; return a; }
+  function kompList(list) { return '<div class="recs">' + list.map(function (k, i) { return '<div class="r"><span class="n">' + pad(i + 1) + '</span><div><b>' + e(k[0]) + '.</b> ' + e(k[1]) + '</div></div>'; }).join('') + '</div>'; }
+  var KICK = {ok: 'ОКНА СПОКОЙСТВИЯ', du: 'ПЕРИОДЫ ПЕРЕМЕН', bad: 'КОГДА ТРЕВОГА ПОДНИМАЕТСЯ'};
+  var PILL = {ok: '<div class="pill g">★ ТРЕВОГА ОТПУСКАЕТ</div>', du: '<div class="pill d">◐ И ШАНС, И ПРОВЕРКА</div>', bad: '<div class="pill h">▲ ТРЕВОГА ПОДНИМАЕТСЯ</div>'};
+  function period(g, i, tone) {
+    var h = tone === 'bad' ? 'h' : '';
+    var ts = g.ps.map(title).filter(function (t, j, a) { return a.indexOf(t) === j; });
+    var also = ts.length > 1 ? '<p class="also">Также в эти даты: ' + ts.slice(1).map(e).join('; ') + '</p>' : '';
+    var lab = PHD[g.T + (tone === 'ok' ? '+' : '-')] || '';
+    var body = g.L ? g.L.txt.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+      '<h3>Возможные события:</h3><ul class="st ' + h + '">' + g.L.ev.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' +
+      '<h3>Рекомендации:</h3><ul class="st ' + h + '">' + g.L.rec.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '';
+    var komp = (tone === 'bad' || (tone === 'du' && !HARD.length)) ? '<h3>Компенсаторика на этот период:</h3>' + kompList(two()) : '';
+    return '<div class="per' + (i ? '' : ' first') + '">' + mk(g.id) + '<div class="top">' + head(KICK[tone], ts[0], pad(i + 1), h) + also +
+      '<div class="card">' + PILL[tone] + (lab ? '<p style="margin:6pt 0 8pt">' + e(cap(lab)) + '</p>' : '') + dates(g.ps).map(function (d) { return '<div class="dp ' + h + '">' + CAL + d + '</div>'; }).join('') + '</div></div>' +
+      body + komp + '</div>';
+  }
+  // пересечения окон: когда связанная сфера включается вместе с тревожной
+  function overlaps(psA, psB) {
+    var res = [];
+    psA.filter(function (p) { return p.tone !== 'ok'; }).forEach(function (a) { a.ws.forEach(function (wa) {
+      psB.forEach(function (b) { b.ws.forEach(function (wb) {
+        var s = Math.max(wa[0], wb[0]), f = Math.min(wa[1], wb[1]);
+        if (s <= f) { var k = dmy(s) + ' - ' + dmy(f); if (!res.some(function (x) { return x.k === k; })) res.push({k: k, s: s, tone: b.tone}); }
+      }); });
+    }); });
+    return res.sort(function (x, y) { return x.s - y.s; }).slice(0, 5);
+  }
+  function linkSec(h, idx, secret) {
+    var ps = per(h), lib = HLIB[h] ? LIBS[HLIB[h]] : null, nm = cap(HN[h]);
+    var wtxt = V_WHY[why[h]].replace('{in}', SPHIN);
+    var ov = overlaps(O.per, ps);
+    var gr = ['bad', 'du', 'ok'].map(function (tn) { return {tn: tn, ps: ps.filter(function (p) { return p.tone === tn; })}; }).filter(function (x) { return x.ps.length; });
+    var key = secret ? 'sec' : 'l' + idx;
+    var x = '<div class="newp">' + mk(key) + head(secret ? 'ТАЙНАЯ СФЕРА' : 'ОПОРНАЯ СФЕРА ' + (idx + 1), nm.toUpperCase(), secret ? '✦' : pad(idx + 1), secret ? 'h' : '');
+    if (secret) x += '<div class="quote">Это сфера, на которую можете повлиять только Вы. Она держит и Вашу тревогу, и две опорные сферы, поэтому даёт результат даже в сложные периоды</div>';
+    x += '<h3>Почему она связана с Вашей тревогой</h3><p>' + e(wtxt) + '</p>' +
+      '<p>Тревога ' + e(VS.ab) + ' у Вас зависит ' + e(V_HL[h]) + '</p>';
+    if (gr.length) {
+      x += '<h3>Периоды 2027 года в этой сфере</h3>';
+      gr.forEach(function (g) {
+        var byT = {}; g.ps.forEach(function (p) { (byT[p.T] = byT[p.T] || []).push(p); });
+        Object.keys(byT).forEach(function (T) {
+          var lab = PHD[T + (g.tn === 'ok' ? '+' : '-')] || '';
+          x += '<div class="card">' + PILL[g.tn] + '<div class="t">' + e(PNR[T] + (lab ? ': ' + lab : '')) + '</div>' + dates(byT[T]).map(function (d) { return '<div class="dp ' + (g.tn === 'bad' ? 'h' : '') + '">' + CAL + d + '</div>'; }).join('') + '</div>';
+        });
+      });
+    } else x += '<p>В 2027 году медленные планеты эту сферу почти не затрагивают. Тем важнее она как опора: здесь спокойно, и сюда можно уходить, когда тревожно в главной сфере</p>';
+    if (ov.length) x += '<h3>Когда она включается вместе с тревогой</h3><p>В эти даты напряжение в сфере «' + e(VS.t) + '» совпадает с периодами в сфере «' + e(HN[h]) + '». Именно тогда тревога ощущается сильнее всего, и именно здесь помогает действие из этой сферы</p>' +
+      ov.map(function (o) { return '<div class="dp ' + (o.tone === 'bad' ? 'h' : '') + '">' + CAL + o.k + '</div>'; }).join('');
+    x += '<h3>Что сделать в этой сфере</h3><p>' + e(V_DO[h]) + '</p>';
+    if (secret && (HOUSE_ACT[h] || []).length) x += '<ul class="st">' + HOUSE_ACT[h].map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
+    return x + '</div>';
+  }
+  // соляр по главной сфере (как в Карме)
+  function calcSolar() {
+    var utc = localToUtc(Y, M, D, hh, mi, city[3]), nat = new Date(utc), sunLon = lonOf('Sun', nat);
+    var yr = M >= 7 ? 2026 : 2027;
+    var sr = A.SearchSunLongitude(sunLon, new Date(Date.UTC(yr, M - 1, D) - 5 * 864e5), 15).date;
+    var Cs = placidus(sr, city[1], city[2]), Ps = {};
+    PL10.forEach(function (b) { Ps[b] = topoLon(b, sr, city[1], city[2]); });
+    return {date: sr, C: Cs, P: Ps, H: function (l) { return houseOfCusps(Cs, l); }, asc: sgn(Cs[0])};
+  }
+  function fmtDT(d, zone) { return new Intl.DateTimeFormat('ru-RU', {timeZone: zone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}).format(d).replace(',', ' ·'); }
+  var S = calcSolar();
+
+  var nOk = GOOD.length, nBad = HARD.length, nDu = DUAL.length;
+  var q1 = (NAME ? NAME + ', в' : 'В') + ' 2027 году в сфере «' + VS.t + '» у Вас ' + plural(nBad, 'период, когда тревога поднимается', 'периода, когда тревога поднимается', 'периодов, когда тревога поднимается') +
+    (nDu ? ', ' + plural(nDu, 'период перемен', 'периода перемен', 'периодов перемен') : '') + ' и ' + plural(nOk, 'окно спокойствия', 'окна спокойствия', 'окон спокойствия');
+  var best = GOOD.length ? GOOD.slice().sort(function (a, b) { return ['Jupiter', 'Neptune', 'Uranus', 'Saturn', 'Pluto'].indexOf(a.T) - ['Jupiter', 'Neptune', 'Uranus', 'Saturn', 'Pluto'].indexOf(b.T); })[0] : null;
+  var q2 = best ? 'Самое спокойное время года в этой сфере: ' + dates(best.ps).join(' и ') : '';
+  var natIn = PL.filter(function (b) { return TS.h.indexOf(H(P[b])) >= 0; });
+
+  var TOCL = [['Почему Вам тревожно именно здесь', 'why'], ['Соляр: общий фон года', 'sol']];
+  if (HARD.length) TOCL.push(['Когда тревога поднимается', 'hard']);
+  if (DUAL.length) TOCL.push(['Периоды перемен', 'dual']);
+  if (GOOD.length) TOCL.push(['Окна спокойствия', 'good']);
+  TOCL.push(['Опорная сфера 1: ' + cap(HN[links[0]]), 'l0'], ['Опорная сфера 2: ' + cap(HN[links[1]]), 'l1']);
+  if (TAR === 'full') TOCL.push(['Тайная сфера: ' + cap(HN[links[2]]), 'sec'], ['Полная компенсаторика', 'komp'], ['Аскеза на самый напряжённый период', 'ask']);
+  else TOCL.push(['Компенсаторика: что делать', 'komp']);
+
+  function fp(inner) { return '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' + inner + '<div class="handle">@oksmirnova.astrolog</div></div>'; }
+  function divider(word, sub, photo, key) {
+    return '<div class="fp">' + mk(key) + '<img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' +
+      '<div class="sk" style="position:absolute;left:44pt;top:62pt">' + e(NAME ? NAME.toUpperCase() + ' · 2027' : '2027') + ' <span class="kl" style="width:200pt"></span><span style="color:#F1EADF;font-size:14pt">✦</span></div>' +
+      '<div class="big" style="position:absolute;left:44pt;top:96pt;font-size:40pt;width:470pt">' + word + '</div>' +
+      '<div class="it" style="position:absolute;left:44pt;top:206pt;font-size:34pt">' + sub + '</div>' +
+      '<div style="position:absolute;left:44pt;top:256pt;width:196pt;height:1px;background:#8E7A63"></div>' +
+      '<div class="ring" style="left:177pt;top:318pt;width:394pt;height:394pt"></div><div class="archl" style="left:210pt;top:362pt;width:328pt;height:420pt"></div>' +
+      '<div class="arch" style="left:220pt;top:372pt;width:308pt;height:400pt"><img src="img/pdf/' + photo + '"></div><div class="handle">@oksmirnova.astrolog</div></div>';
+  }
+  var h = '';
+  // обложка
+  h += '<div class="fp first"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' +
+    '<div class="sk" style="position:absolute;left:44pt;top:62pt">КОД СПОКОЙСТВИЯ 2027 <span class="kl" style="width:200pt"></span><span style="color:#F1EADF;font-size:14pt">✦</span></div>' +
+    '<div class="big" style="position:absolute;left:40pt;top:100pt;font-size:' + (NAME.length > 9 ? 54 : 76) + 'pt">' + e(NAME.toUpperCase() || 'ВАШ 2027') + '</div>' +
+    '<div class="it" style="position:absolute;left:44pt;top:196pt;font-size:32pt">тревога: ' + e(VS.t.toLowerCase()) + '</div>' +
+    '<div style="position:absolute;left:44pt;top:256pt;width:196pt;height:1px;background:#8E7A63"></div>' +
+    '<div style="position:absolute;left:44pt;top:272pt;font-size:13pt;color:#E7E0D4;font-weight:300">' + e(META) + '</div>' +
+    '<div style="position:absolute;left:44pt;top:312pt"><span class="pillc">' + (TAR === 'full' ? 'Полный тариф' : 'Тариф «Сфера»') + '</span></div>' +
+    '<div class="ring" style="left:205pt;top:330pt;width:380pt;height:380pt"></div><div class="archl" style="left:237pt;top:362pt;width:318pt;height:420pt"></div>' +
+    '<div class="arch" style="left:247pt;top:372pt;width:298pt;height:400pt"><img src="img/pdf/p1_12.jpg"></div><div class="handle">@oksmirnova.astrolog</div></div>';
+  // автор
+  h += '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><div class="ring" style="left:4pt;top:12pt;width:360pt;height:360pt"></div><div class="archl" style="left:36pt;top:52pt;width:298pt;height:432pt"></div>' +
+    '<div class="arch" style="left:46pt;top:62pt;width:278pt;height:412pt"><img src="img/pdf/p2_24.jpg"></div>' +
+    '<div class="sk" style="position:absolute;left:44pt;top:520pt">АВТОР РАСЧЁТА <span class="kl" style="width:200pt"></span><span style="color:#F1EADF;font-size:14pt">✦</span></div>' +
+    '<div class="big" style="position:absolute;left:42pt;top:550pt;font-size:52pt">ОКСАНА<br>СМИРНОВА</div><div class="it" style="position:absolute;left:44pt;top:672pt;font-size:40pt">астролог</div>' +
+    '<div style="position:absolute;left:44pt;top:728pt;width:196pt;height:1px;background:#8E7A63"></div><img src="img/pdf/p2_25.png" style="position:absolute;left:44pt;top:740pt;width:168pt"><div class="handle">@oksmirnova.astrolog</div></div>';
+  // содержание
+  h += '<div><div class="kick">НАВИГАЦИЯ <span class="kl" style="width:200pt"></span></div><h2 style="font-size:40pt">СОДЕРЖАНИЕ</h2><img class="orn" src="img/pdf/p2_25.png">' +
+    TOCL.map(function (x) { return '<div class="toc"><span>' + e(x[0]) + '</span><span class="pn">' + pg(x[1]) + '</span></div>'; }).join('') + '</div>';
+  // почему тревожно здесь
+  h += '<div class="newp">' + mk('why') + head('ВАША ТРЕВОГА', 'ПОЧЕМУ ВАМ ТРЕВОЖНО ИМЕННО ЗДЕСЬ') +
+    '<p>Тревога ' + e(VS.ab) + ' звучит так: ' + e(VS.voice) + '</p>' +
+    '<p>А в теле она чувствуется так: ' + e(VS.body.join(', ')) + '</p>' +
+    '<p>' + e(VS.layers) + '</p>' +
+    '<h3>Что показывает Ваша карта</h3>' +
+    '<p>Главный дом этой сферы у Вас ' + TS.main + ' дом, он начинается ' + SIGN_IN[mainSign] + '. Его управитель ' + PNR[ruler] + ' стоит ' + SIGN_IN[sgn(P[ruler])] + ' в ' + rH + ' доме. Поэтому тревога ' + e(VS.ab) + ' у Вас зависит ' + e(V_HL[rH]) + '</p>' +
+    (natIn.length ? '<p>В домах этой сферы у Вас ' + (natIn.length > 1 ? 'стоят ' : 'стоит ') + natIn.map(function (b) { return PNR[b] + ' (' + H(P[b]) + ' дом)'; }).join(', ') + '. Когда медленные планеты 2027 года касаются ' + (natIn.length > 1 ? 'этих планет' : 'этой планеты') + ', тревога в этой сфере ощущается острее</p>' : '') +
+    '<div class="quote">' + e(q1) + '</div>' + (q2 ? '<div class="quote">' + e(q2) + '</div>' : '') +
+    '<p>Ваша тревога держится не только на этой сфере. По Вашей карте с ней связаны ещё ' + (TAR === 'full' ? 'три: «' + e(HN[links[0]]) + '», «' + e(HN[links[1]]) + '» и тайная сфера. Все три разобраны дальше' : 'две: «' + e(HN[links[0]]) + '» и «' + e(HN[links[1]]) + '». Обе разобраны дальше, вместе с датами, когда они включаются вместе с тревогой') + '</p></div>';
+  // соляр
+  var sunH = S.H(S.P.Sun), solIn = PL10.filter(function (b) { return TS.h.indexOf(S.H(S.P[b])) >= 0; });
+  var scSign = sgn(S.C[TS.main - 1]), srul = RULER[scSign], srulH = S.H(S.P[srul]);
+  h += '<div class="newp">' + mk('sol') + head('ДОПОЛНЕНИЕ · СОЛЯР', 'СОЛЯР: ОБЩИЙ ФОН ВАШЕГО ГОДА') +
+    '<p class="also" style="margin:0 0 12pt">Ваш соляр включается <b>' + e(fmtDT(S.date, city[3])) + '</b> и действует 365 дней, до следующего дня рождения</p>' +
+    '<h3>Общий фон года: Асцендент соляра ' + SIGN_IN[S.asc] + '</h3>' + (ASC_TXT[S.asc] || []).map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+    '<h3>Главный фокус года: Солнце соляра в ' + sunH + ' доме</h3>' + ((PL_SOL.Sun && PL_SOL.Sun[sunH]) ? PL_SOL.Sun[sunH].p.slice(0, 3).map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') : '');
+  if (solIn.length) solIn.forEach(function (b) {
+    var hs = S.H(S.P[b]), x = (PL_SOL[b] || {})[hs]; if (!x) return;
+    h += '<h3>' + PNR[b] + ' в ' + hs + ' доме соляра</h3>' + x.p.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') +
+      (x.r && x.r.length ? '<h3>Рекомендации по соляру</h3><ul class="st">' + x.r.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '');
+  }); else {
+    var xr = (PL_SOL[srul] || {})[srulH];
+    h += '<h3>Главный дом Вашей тревожной сферы в соляре (' + TS.main + ' дом) ' + SIGN_IN[scSign] + '</h3>' +
+      '<p>Планет соляра прямо в домах этой сферы в этом году нет. Главный акцент задаёт управитель ' + TS.main + ' дома соляра - ' + PNR[srul] + ', который стоит ' + SIGN_IN[sgn(S.P[srul])] + ' в ' + srulH + ' доме соляра</p>' +
+      (xr ? xr.p.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('') + (xr.r && xr.r.length ? '<h3>Рекомендации по соляру</h3><ul class="st">' + xr.r.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : '') : '');
+  }
+  h += '<div class="quote">Соляр показывает общий фон Вашего личного года. Дальше точные даты: когда тревога поднимается, когда наступают перемены и когда наступает время спокойствия</div></div>';
+  // периоды главной сферы
+  if (HARD.length) h += divider('КОГДА ТРЕВОГА<br>ПОДНИМАЕТСЯ', 'и что делать', 'p135_926.jpg', 'hard') + HARD.map(function (g, i) { return period(g, i, 'bad'); }).join('');
+  if (DUAL.length) h += '<div class="newp">' + mk('dual') + '<p style="font-size:12.5pt;color:#B9B2A6">Периоды перемен несут и шанс, и проверку: многое зависит от того, как Вы их используете</p>' + DUAL.map(function (g, i) { return period(g, i, 'du'); }).join('') + '</div>';
+  if (GOOD.length) h += divider('ОКНА<br>СПОКОЙСТВИЯ', 'время действовать', 'p107_799.jpg', 'good') + GOOD.map(function (g, i) { return period(g, i, 'ok'); }).join('');
+  if (!O.per.length) h += '<div class="newp"><p>В 2027 году медленные планеты эту сферу почти не затрагивают. Тревога здесь держится не на событиях года, а на привычке ждать плохого. Поэтому главное для Вас дальше: опорные сферы</p></div>';
+  // опорные и тайная
+  h += linkSec(links[0], 0, false) + linkSec(links[1], 1, false);
+  if (TAR === 'full') h += linkSec(links[2], 2, true);
+  // компенсаторика
+  h += '<div class="newp">' + mk('komp') + head('ЧТО ДЕЛАТЬ', TAR === 'full' ? 'ПОЛНАЯ КОМПЕНСАТОРИКА' : 'КОМПЕНСАТОРИКА') +
+    '<p>Компенсаторика смягчает напряжённые проявления планет через осознанные действия. Это не гарантия отсутствия сложностей, но регулярные шаги помогают пройти трудные периоды спокойнее и взять максимум из спокойных</p>' +
+    (TAR === 'full' ? kompList(KOMP) : '<p>Для каждого трудного периода выше уже стоят по два действия. Вот с чего начать прямо сейчас:</p>' + kompList(KOMP.slice(0, 2))) +
+    '<div class="quote" style="margin-top:18pt">Расчёт показывает тенденции и периоды, а не приговор. Спокойные периоды используйте для действий, напряжённые для подготовки и пересмотра</div></div>';
+  // аскеза
+  if (TAR === 'full') {
+    var moonS = sgn(P.Moon), ask = V_ASKEZA[moonS], hardest = HARD[0] || DUAL[0];
+    h += '<div class="newp">' + mk('ask') + head('АСКЕЗА', 'АСКЕЗА НА САМЫЙ НАПРЯЖЁННЫЙ ПЕРИОД') +
+      '<p>Аскеза подобрана по Вашей Луне ' + SIGN_IN[moonS] + ': Луна показывает, как Вы успокаиваетесь и что делаете, когда тревожно</p>' +
+      '<div class="card"><div class="t">' + e(ask[0]) + '</div><p style="margin:8pt 0 0">' + e(ask[1]) + '</p></div>' +
+      (hardest ? '<h3>С какого дня начать</h3><p>Начните за 7 дней до самого напряжённого периода года в Вашей сфере, он начинается ' + dmy(hardest.ps[0].ws[0][0]) + '. Тогда к его началу у Вас уже будет новая привычка</p>' : '') + '</div>';
+  }
+  // задняя обложка
+  h += '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' +
+    '<div class="sk" style="position:absolute;left:44pt;top:200pt">КОД СПОКОЙСТВИЯ 2027 <span class="kl" style="width:150pt"></span><span style="color:#F1EADF;font-size:14pt">✦</span></div>' +
+    '<div class="big" style="position:absolute;left:40pt;top:232pt;font-size:' + (NAME.length > 9 ? 46 : 62) + 'pt">' + e(NAME.toUpperCase() || '2027') + '</div><div class="it" style="position:absolute;left:44pt;top:312pt;font-size:30pt">тревога: ' + e(VS.t.toLowerCase()) + '</div>' +
+    '<div style="position:absolute;left:44pt;top:364pt;width:196pt;height:1px;background:#8E7A63"></div><img src="img/pdf/p2_25.png" style="position:absolute;left:44pt;top:378pt;width:168pt">' +
+    '<div class="sk" style="position:absolute;left:44pt;top:452pt">ОКСАНА · АСТРОЛОГ</div><div style="position:absolute;left:44pt;top:478pt"><span class="pillc">@oksmirnova.astrolog</span></div>' +
+    '<img src="img/pdf/p170_1060.png" style="position:absolute;right:0;bottom:0;width:280pt"></div>';
+
+  var st = document.createElement('style');
+  st.textContent = '@page{@top-left{content:"' + SPACED.replace(/"/g, '') + '";font-family:Arial,sans-serif;font-size:7pt;color:#D9B58F;vertical-align:bottom;padding-bottom:22pt}}@page full{@top-left{content:none}}';
+  document.head.appendChild(st);
+  window.__T = {links: links, why: why, hard: HARD.length, dual: DUAL.length, good: GOOD.length};
+  document.getElementById('res').innerHTML = h;
+  document.body.classList.add('ready');
+})();
