@@ -73,6 +73,15 @@ h2{font-size:20px;margin:0 0 10px}
 .gen .out{word-break:break-all;font-size:13px;background:var(--cream);border-radius:10px;padding:10px;margin-top:10px;display:none}
 .err{color:#b0413e;font-size:14px;margin-top:6px}
 .hide{display:none}
+.cal{background:linear-gradient(135deg,#7d1d33,#9b2c45);color:#fff;border-radius:18px;padding:16px;margin:0 0 14px}
+.cal h2{color:#fff;font-size:18px;margin-bottom:6px}
+.cal p{font-size:14px;opacity:.95}
+.cal button{display:block;width:100%;border:0;border-radius:12px;background:#fff;color:var(--wine);font:800 15px Manrope,sans-serif;padding:13px;margin-top:12px;cursor:pointer}
+.cal .hint{font-size:13px;margin-top:8px;display:none}
+.md{background:var(--cream);border-radius:12px;padding:10px 12px;margin-top:14px}
+.md b{color:var(--wine);display:block;margin-bottom:4px}
+.md div{margin:4px 0;font-size:14px}
+.md i{font-style:normal;font-weight:800;color:var(--wine)}
 </style>
 </head>
 <body>
@@ -82,6 +91,7 @@ h2{font-size:20px;margin:0 0 10px}
  <p class="sub" id="sub">Ваш денежный год по вашей карте</p>
  <p class="who">Оксана Смирнова · финансовый астролог</p>
 
+ <p id="load" class="hide" style="text-align:center;margin:40px 0;font-weight:700;color:var(--wine)">🌙 Считаю ваш год по вашей карте, это займёт несколько секунд…</p>
  <div id="app" class="hide">
   <div class="how">
    <ol>
@@ -91,6 +101,7 @@ h2{font-size:20px;margin:0 0 10px}
    </ol>
    <div class="leg"><span><i class="dot d-up"></i>время действовать</span><span><i class="dot d-care"></i>время беречь</span><span><i class="dot d-mix"></i>действовать с подстраховкой</span><span><i class="dot d-calm"></i>ровный месяц</span></div>
   </div>
+  <div class="cal"><h2>📅 Денежные дни в календарь</h2><p id="calTxt">Самые денежные дни года по вашей карте и новолуния 2027. Нажмите кнопку, и они встанут в календарь телефона: в 9 утра в такой день придёт напоминание</p><button id="calBtn">Добавить в календарь</button><p class="hint" id="calHint">Если календарь не открылся, откройте трекер в обычном браузере: в Telegram нажмите ⋯ вверху → «Открыть в браузере», и нажмите кнопку ещё раз</p></div>
   <div class="prog" id="prog"></div>
   <div class="road" id="road"></div>
   <div class="card" id="card"></div>
@@ -131,7 +142,7 @@ var MONS=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг
 var DAY=86400000;
 
 function rev(x){x%=360;return x<0?x+360:x}
-function lonOf(b,d){if(b==='Moon')return rev(A.EclipticGeoMoon(d).lon);return rev(A.Ecliptic(A.GeoVector(A.Body[b],d,true)).elon)}
+var LC={};function lonOf(b,d){var k=b+d.getTime();if(k in LC)return LC[k];var v=b==='Moon'?rev(A.EclipticGeoMoon(d).lon):rev(A.Ecliptic(A.GeoVector(A.Body[b],d,true)).elon);return LC[k]=v}
 function sgn(l){return Math.floor(rev(l)/30)}
 function tzOff(ms,zone){var f=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});var p={};f.formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value});return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-ms}
 function localToUtc(y,m,d,h,mi,zone){var g=Date.UTC(y,m-1,d,h,mi);var u=g-tzOff(g,zone);return g-tzOff(u,zone)}
@@ -188,6 +199,8 @@ var VEN={2:['Деньги через приятное','Деньги легче 
 var ECL=['Поворот в деньгах','Решение или новость, после которой в деньгах многое пойдёт по-другому. Крупные решения лучше принимать через несколько дней после этой даты',['За неделю до этой даты запишите, чего хотите в деньгах на ближайшие полгода','Крупную покупку или договор назначьте на 3-5 дней позже этой даты']];
 var MERC=['Время перепроверять','Легче ошибиться в бумагах, переводах и сроках. Зато хорошо возвращаться к старому: прошлые клиенты, должники, брошенные проекты',['Напишите трём прошлым клиентам или тем, кто вам должен','Перед оплатой и подписанием перечитайте реквизиты и условия дважды']];
 var FILL=[['Подведите денежные итоги месяца: сколько пришло и сколько ушло'],['Отложите фиксированную сумму в первый день месяца'],['Выберите одну трату месяца, которая принесла радость, и одну, без которой можно было обойтись'],['Запишите одну денежную победу месяца, даже маленькую']];
+var DWHAT={Venus:['цена и продажи','Хорошо назначать цену, продавать, покупать важное для себя'],Jupiter:['просить больше','Хорошо просить прибавку, крупный заказ, новые условия'],Sun:['показать себя','Хорошо для переговоров, презентаций, разговора о деньгах с руководством'],Moon:['быстрые денежные дела','Хорошо для звонков клиентам, счетов, небольших продаж']};
+var DDEB=['общие деньги','Хорошо решать вопросы кредитов, вкладов и общих денег'];
 var TONE={up:'время действовать',care:'время беречь',mix:'действовать с подстраховкой',calm:'ровный месяц'};
 var LEAD={up:'Дорога идёт в гору. В этом месяце деньги отзываются на ваши действия',care:'На дороге повороты. В этом месяце выгоднее беречь и наводить порядок, чем рисковать',mix:'Месяц с двумя сторонами: есть шансы и есть где подстелить соломки',calm:'Ровный участок дороги. Хорошее время копить силы и наводить порядок'};
 
@@ -245,6 +258,29 @@ function build(o){
  ev.forEach(function(x){var y=mg.filter(function(z){return z.k===x.k&&z.h===x.h&&x.s<=z.e+20*DAY})[0];
   if(y){y.e=Math.max(y.e,x.e);y.pr=Math.min(y.pr,x.pr);if(y.ax.indexOf(x.ax)<0)y.ax+=', '+x.ax.replace(/^\S+ /,'')}else mg.push(x)});
  ev=mg;
+ // денежные дни (классика): гармоничные аспекты транзитных Юпитера, Венеры, Солнца, Луны к управителю 2 дома, планетам во 2 и 8 доме, Колесу Фортуны
+ var mt=[{b:'R2',lon:P[r2],dom:'inc',nm:PNR[r2]+' (управитель 2 дома)'}],sm={};sm[r2]=1;
+ Object.keys(P).forEach(function(b){if(b==='Moon'&&!full)return;var hh=H(P[b]);if((hh===2||hh===8)&&!sm[b]){sm[b]=1;mt.push({b:b,lon:P[b],dom:hh===8?'deb':'inc',nm:PNR[b]+' (в '+hh+' доме)'})}});
+ if(full){var hs=H(P.Sun),day=hs>=7;mt.push({b:'PF',lon:rev(C[0]+(day?P.Moon-P.Sun:P.Sun-P.Moon)),dom:'inc',nm:'Колесу Фортуны'})}
+ var HARM={conj:0,sex:60,tri:120},W={Jupiter:2,Venus:2,Sun:2,Moon:1},MSK=3*3600000;
+ function sep(a,b){return Math.abs(rev(a-b+180)-180)}
+ var ecl=ev.filter(function(x){return x.k==='ecl'}).map(function(x){return x.s});
+ var dl=[];
+ for(var t0=Date.UTC(2027,0,1)-MSK;t0<Date.UTC(2028,0,1)-MSK;t0+=DAY){var sc=0,hits=[],t1=t0+DAY,tm=new Date(t0+DAY/2),ml0=lonOf('Moon',new Date(t0)),ml1=lonOf('Moon',new Date(t1));var tl={Sun:lonOf('Sun',tm),Venus:lonOf('Venus',tm),Jupiter:lonOf('Jupiter',tm)};
+  mt.forEach(function(g){Object.keys(HARM).forEach(function(a){var ang=HARM[a];
+   var m0=sep(ml0,g.lon)-ang,m1=sep(ml1,g.lon)-ang;
+   if(m0*m1<=0&&Math.abs(m0-m1)<20){sc+=1;hits.push({p:'Moon',a:a,g:g})}
+   ['Sun','Venus','Jupiter'].forEach(function(T){if(Math.abs(sep(tl[T],g.lon)-ang)<=1){sc+=W[T];hits.push({p:T,a:a,g:g})}})})});
+  if(ecl.some(function(e){return Math.abs(e-(t0+DAY/2))<1.5*DAY}))sc=0;
+  if(sc)dl.push({t:t0+MSK,sc:sc,hits:hits})}
+ var MD=[];for(var mm=0;mm<12;mm++){var c=dl.filter(function(x){return new Date(x.t).getUTCMonth()===mm}).sort(function(a,b){return b.sc-a.sc||a.t-b.t}),pk=[];
+  [2,1].forEach(function(th){c.forEach(function(x){if(x.sc>=th&&pk.length<(th===2?3:2)&&pk.every(function(y){return Math.abs(y.t-x.t)>=3*DAY})&&pk.indexOf(x)<0)pk.push(x)})});
+  pk.sort(function(a,b){return a.t-b.t});
+  MD.push(pk.map(function(x){var top=x.hits.slice().sort(function(a,b){return W[b.p]-W[a.p]})[0],deb=x.hits.some(function(h){return h.g.dom==='deb'})&&!x.hits.some(function(h){return h.g.dom==='inc'});
+   var w=deb?DDEB:DWHAT[top.p];
+   return {t:x.t,w:w[0],d:w[1],ax:x.hits.map(function(h){return PN[h.p]+' '+ASPN[h.a]+' к '+h.g.nm}).join(', ')}}))}
+ // новолуния 2027 (по МСК)
+ var NM=[],SE=[];try{var ge=A.SearchGlobalSolarEclipse(new Date(Date.UTC(2027,0,1)));while(ge.peak.date.getUTCFullYear()===2027){SE.push(ge.peak.date.getTime());ge=A.NextGlobalSolarEclipse(ge.peak)}}catch(err){}try{var q=A.SearchMoonPhase(0,new Date(Date.UTC(2026,11,31)),40);while(q&&q.date.getTime()<Date.UTC(2028,0,1)-MSK){var ex=q.date.getTime(),lt=ex+tzOff(ex,full?o.city[3]:'Europe/Moscow');lt=lt-lt%DAY;if(new Date(lt).getUTCFullYear()===2027)NM.push({t:lt,ex:ex,ecl:SE.some(function(e){return Math.abs(e-ex)<DAY})});q=A.SearchMoonPhase(0,new Date(q.date.getTime()+DAY),40)}}catch(err){}
  // по месяцам
  var used={},months=[];
  for(var m=0;m<12;m++){var ms=Date.UTC(2027,m,1),me=Date.UTC(2027,m+1,1)-1;
@@ -261,7 +297,7 @@ function build(o){
   var shF=fresh.slice(0,3),shC=cont.slice(0,2);
   ['up','care'].forEach(function(z){var need=(z==='up'?up:care)>0,has=shF.concat(shC).some(function(x){return x.tone===z&&tn.indexOf(x)>=0});
    if(need&&!has){var y=tn.filter(function(x){return x.tone===z})[0];if(y){if(fresh.indexOf(y)>=0)shF.push(y);else shC.push(y)}}});
-  months.push({m:m,tone:tone,fresh:shF,cont:shC,acts:acts})}
+  months.push({m:m,tone:tone,fresh:shF,cont:shC,acts:acts,md:MD[m],nm:NM.filter(function(x){return new Date(x.t).getUTCMonth()===m})})}
  return {full:full,months:months,o:o}}
 
 // ---------- отрисовка ----------
@@ -280,9 +316,10 @@ function show(i,scroll){cur=i;var mo=R.months[i];
  var h='<div class="mh">'+MONN[i]+' 2027</div><span class="tag '+mo.tone+'">'+TONE[mo.tone]+'</span><p class="lead">'+LEAD[mo.tone]+'</p>';
  mo.fresh.forEach(function(x){h+=evH(x,false)});mo.cont.forEach(function(x){h+=evH(x,true)});
  if(!mo.fresh.length&&!mo.cont.length)h+='<div class="ev"><b>Без резких событий в деньгах</b>Месяц, чтобы закрепить то, что начали раньше, и привести в порядок цифры</div>';
+ if(mo.md.length||mo.nm.length){var all=mo.md.map(function(x){return [x.t,'<div><i>'+dm(x.t)+'</i> · '+x.d+'</div>']}).concat(mo.nm.map(function(x){return [x.t,'<div><i>'+dm(x.t)+'</i> · 🌙 '+(x.ecl?'новолуние и затмение: крупные покупки и договоры лучше перенести на 3-5 дней позже':'новолуние, начало нового лунного месяца')+'</div>']})).sort(function(a,b){return a[0]-b[0]});h+='<div class="md"><b>💰 Денежные дни месяца</b>'+all.map(function(x){return x[1]}).join('')+'</div>'}
  h+='<div class="do">Что сделать в этом месяце:</div>';
  mo.acts.forEach(function(a,j){var k=i+'-'+j,on=!!done[k];h+='<label class="'+(on?'ok':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+a+'</span></label>'});
- var ax=mo.fresh.concat(mo.cont).map(function(x){return x.ax+(x.k==='tr'||x.k==='stay'?' ('+rng(x.s,x.e)+')':'')});
+ var ax=mo.fresh.concat(mo.cont).map(function(x){return x.ax+(x.k==='tr'||x.k==='stay'?' ('+rng(x.s,x.e)+')':'')}).concat(mo.md.map(function(x){return 'денежный день '+dm(x.t)+': '+x.ax}));
  if(ax.length)h+='<p class="ax">Для тех, кто разбирается: '+ax.join('; ')+'</p>';
  h+='<div class="nav"><button id="pv"'+(i===0?' disabled':'')+'>← '+(i?MONN[i-1]:'')+'</button><button id="nx"'+(i===11?' disabled':'')+'>'+(i<11?MONN[i+1]:'')+' →</button></div>';
  var c=$('card');c.innerHTML=h;
@@ -290,16 +327,33 @@ function show(i,scroll){cur=i;var mo=R.months[i];
  $('pv').onclick=function(){show(i-1,true)};$('nx').onclick=function(){show(i+1,true)};
  if(scroll)c.scrollIntoView({behavior:'smooth',block:'start'})}
 
-function render(o){
+function icsEsc(x){return String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(l){var out=[],cur='',n=0,chs=Array.from(l);for(var i=0;i<chs.length;i++){var ch=chs[i],b=unescape(encodeURIComponent(ch)).length;if(n+b>73){out.push(cur);cur=' ';n=1}cur+=ch;n+=b}out.push(cur);return out.join('\r\n')}
+function ymd(t){var d=new Date(t);return d.getUTCFullYear()+(d.getUTCMonth()<9?'0':'')+(d.getUTCMonth()+1)+(d.getUTCDate()<10?'0':'')+d.getUTCDate()}
+function makeICS(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Oksana Smirnova//Doroga 2027//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Денежный 2027'],st=ymd(Date.now())+'T000000Z',n=0,link=location.origin+location.pathname;
+ function evt(t,sum,desc,id){L.push('BEGIN:VEVENT','UID:doroga2027-'+id+'-'+hashKey(R.o.raw)+'@kursk-24.github.io','DTSTAMP:'+st,'DTSTART:'+ymd(t)+'T090000','DURATION:PT30M',icsFold('SUMMARY:'+icsEsc(sum)),icsFold('DESCRIPTION:'+icsEsc(desc)),'BEGIN:VALARM','ACTION:DISPLAY',icsFold('DESCRIPTION:'+icsEsc(sum)),'TRIGGER:PT0M','END:VALARM','END:VEVENT');n++}
+ R.months.forEach(function(mo){mo.md.forEach(function(x){evt(x.t,'💰 Денежный день: '+x.w,x.d+'. Ваш трекер Дорога 2027: '+link,'d'+ymd(x.t))});mo.nm.forEach(function(x){evt(x.t,x.ecl?'🌙 Новолуние и затмение':'🌙 Новолуние',(x.ecl?'Крупные покупки и договоры лучше перенести на 3-5 дней позже. ':'Начало нового лунного месяца. ')+'Ваш трекер Дорога 2027: '+link,'n'+ymd(x.t))})});
+ L.push('END:VCALENDAR');return {txt:L.join('\r\n')+'\r\n',n:n}}
+function addCal(){var r=makeICS(),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ try{ym(113789141,'reachGoal','doroga_calendar')}catch(e){}
+ if(ios){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(r.txt)}
+ else{var b=new Blob([r.txt],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='Dengi-2027.ics';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},3000)}
+ $('calHint').style.display='block'}
+window.__ics=function(){return makeICS()};
+function render(o){$("load").classList.remove("hide");setTimeout(function(){var t0=Date.now();render2(o);window.__ms=Date.now()-t0;$("load").classList.add("hide")},30)}
+function render2(o){
  R=build(o);SK='doroga2027:'+o.raw;try{done=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){done={}}
  var bd=(o.D<10?'0':'')+o.D+'.'+(o.M<10?'0':'')+o.M+'.'+o.Y;
  $('sub').textContent='Ваш денежный год по вашей карте';
  $('foot').textContent='Рассчитано по дате рождения '+bd+(R.full?', '+(o.h<10?'0':'')+o.h+':'+(o.mi<10?'0':'')+o.mi+', '+o.city[0]:'. Без времени рождения картина приблизительная')+'. Трекер дополняет ваш разбор и не заменяет его';
  var road=$('road'),pos=along(12);road.innerHTML='';
  R.months.forEach(function(mo,i){var b=document.createElement('button');b.className='tp '+mo.tone;b.dataset.i=i;b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';b.innerHTML=MONS[i]+'<em>✓</em>';b.onclick=function(){show(i,true)};b.setAttribute('aria-label',MONN[i]+': '+TONE[mo.tone]);road.appendChild(b)});
- $('yearL').innerHTML=R.months.map(function(mo,i){var f=mo.fresh[0]||mo.cont[0];return '<div class="yr" data-i="'+i+'"><i class="dot d-'+mo.tone+'"></i><div><b>'+MONN[i]+'</b> · '+TONE[mo.tone]+'<small>'+(f?f.h.replace(/ · .*$/,''):'без резких событий в деньгах')+'</small></div></div>'}).join('');
+ $('yearL').innerHTML=R.months.map(function(mo,i){var al=mo.fresh.concat(mo.cont),f=al.filter(function(x){return x.tone===mo.tone})[0]||(mo.tone==='mix'?al.filter(function(x){return x.tone!=='calm'})[0]:null)||al[0];return '<div class="yr" data-i="'+i+'"><i class="dot d-'+mo.tone+'"></i><div><b>'+MONN[i]+'</b> · '+TONE[mo.tone]+'<small>'+(f?f.h.replace(/ · .*$/,''):'без резких событий в деньгах')+'</small></div></div>'}).join('');
  [].forEach.call(document.querySelectorAll('.yr'),function(r){r.onclick=function(){show(+r.dataset.i,true)}});
  var now=new Date(),start=now.getFullYear()===2027?now.getMonth():0;
+ var nd=0,nn=0;R.months.forEach(function(mo){nd+=mo.md.length;nn+=mo.nm.length});
+ $('calTxt').textContent='В 2027 году у вас '+nd+' денежных дней по вашей карте, плюс '+nn+' новолуний. Нажмите кнопку, и они встанут в календарь телефона: в 9 утра в такой день придёт напоминание';
+ $('calBtn').onclick=addCal;
  $('app').classList.remove('hide');show(start,false);upd()}
 
 // ---------- сборщик ссылки (для Оксаны) ----------
