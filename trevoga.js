@@ -151,6 +151,7 @@
   TOCL.push(['Опорная сфера 1: ' + cap(HN[links[0]]), 'l0'], ['Опорная сфера 2: ' + cap(HN[links[1]]), 'l1']);
   if (TAR === 'full') TOCL.push(['Тайная сфера: ' + cap(HN[links[2]]), 'sec'], ['Полная компенсаторика', 'komp'], ['Аскеза на самый напряжённый период', 'ask']);
   else TOCL.push(['Компенсаторика: что делать', 'komp']);
+  TOCL.push(['Календарь 2027 на одном листе', 'cal']);
 
   function fp(inner) { return '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' + inner + '<div class="handle">@oksmirnova.astrolog</div></div>'; }
   function divider(word, sub, photo, key) {
@@ -238,10 +239,74 @@
     '<div class="sk" style="position:absolute;left:44pt;top:452pt">ОКСАНА · АСТРОЛОГ</div><div style="position:absolute;left:44pt;top:478pt"><span class="pillc">@oksmirnova.astrolog</span></div>' +
     '<img src="img/pdf/p170_1060.png" style="position:absolute;right:0;bottom:0;width:280pt"></div>';
 
+  // календарь 2027 на одном листе: последняя страница, светлая, чтобы распечатать и повесить (29.11.2026)
+  h += calSheet();
+  function calSheet() {
+    var Y0 = Date.UTC(2027, 0, 1), Y1 = Date.UTC(2028, 0, 1), SPAN = Y1 - Y0;
+    var MN = ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЙ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'];
+    var MF = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    var MARK = {bad: '▲', du: '◐', ok: '★'};
+    function dm(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); }
+    var rows = [{nm: 'Тревога: ' + VS.t.toLowerCase(), sub: 'главная сфера', ps: O.per, main: true}];
+    rows.push({nm: cap(HN[links[0]]), sub: 'опорная сфера 1', ps: per(links[0])}, {nm: cap(HN[links[1]]), sub: 'опорная сфера 2', ps: per(links[1])});
+    if (TAR === 'full') rows.push({nm: cap(HN[links[2]]), sub: 'тайная сфера', ps: per(links[2])});
+    // окна внутри 2027, без повторов, по каждой строке
+    var ev = [];
+    rows.forEach(function (rw, ri) {
+      var seen = {}; rw.w = [];
+      rw.ps.forEach(function (p) { p.ws.forEach(function (w) {
+        var s = Math.max(w[0], Y0), f = Math.min(w[1], Y1 - 1); if (s > f) return;
+        var key = p.tone + s + '-' + f; if (seen[key]) return; seen[key] = 1;
+        var it = {s: s, f: f, tone: p.tone, ri: ri, cut: w[0] < Y0}; rw.w.push(it); ev.push(it);
+      }); });
+      rw.w.sort(function (a, b) { return a.s - b.s; });
+      var lanes = []; rw.w.forEach(function (it) { for (var l = 0; l < lanes.length && lanes[l] >= it.s; l++); lanes[l] = it.f; it.l = l; });
+      rw.n = Math.max(1, lanes.length);
+    });
+    var LW = 104, TW = 400, x = '<div class="cal">' + mk('cal') +
+      '<div class="ck">КОД СПОКОЙСТВИЯ 2027 · ' + e(NAME ? NAME.toUpperCase() : 'ЛИЧНЫЙ КАЛЕНДАРЬ') + '</div>' +
+      '<div class="ch">Ваш 2027 на одном листе</div>' +
+      '<div class="cm">' + e(META) + ' · распечатайте и повесьте на видное место</div>' +
+      '<div class="lg"><span><i class="b"></i>▲ тревога поднимается</span><span><i class="d"></i>◐ перемены: и шанс, и проверка</span><span><i class="g"></i>★ окно спокойствия, время действовать</span></div>' +
+      '<div class="gt"><div class="gm" style="margin-left:' + LW + 'pt;width:' + TW + 'pt">' + MN.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>';
+    rows.forEach(function (rw) {
+      var hgt = rw.n * 9 + 8;
+      x += '<div class="gr' + (rw.main ? ' mn' : '') + '"><div class="gn" style="width:' + LW + 'pt"><b>' + e(rw.nm) + '</b><small>' + rw.sub + '</small></div>' +
+        '<div class="gl2" style="width:' + TW + 'pt;height:' + hgt + 'pt">' + MN.map(function (m, i) { return '<em style="left:' + ((Date.UTC(2027, i, 1) - Y0) / SPAN * 100) + '%"></em>'; }).join('') +
+        rw.w.map(function (it) {
+          var l = (it.s - Y0) / SPAN * 100, wd = Math.max((it.f - it.s) / SPAN * 100, 0.8);
+          return '<u class="' + (it.tone === 'bad' ? 'b' : it.tone === 'du' ? 'd' : 'g') + '" style="left:' + l + '%;width:' + wd + '%;top:' + (4 + it.l * 9) + 'pt"></u>';
+        }).join('') + (rw.w.length ? '' : '<span class="calm">в 2027 году здесь спокойно</span>') + '</div></div>';
+    });
+    x += '</div><div class="mg">';
+    for (var mi2 = 0; mi2 < 12; mi2++) {
+      var a = Date.UTC(2027, mi2, 1), b = Date.UTC(2027, mi2 + 1, 1);
+      var st2 = ev.filter(function (it) { return it.s >= a && it.s < b; }).sort(function (p, q) { return p.s - q.s || p.ri - q.ri; });
+      var go = ev.filter(function (it) { return it.s < a && it.f >= a; });
+      var lines = st2.slice(0, 6).map(function (it) {
+        return '<div class="ln ' + it.tone + '"><span>' + MARK[it.tone] + '</span>' + (it.cut ? 'до ' + dm(it.f) : dm(it.s) + '-' + dm(it.f)) + ' <i>' + e(rows[it.ri].main ? 'тревога' : HN[links[it.ri - 1]]) + '</i></div>';
+      });
+      if (st2.length > 6) lines.push('<div class="ln more">и ещё ' + (st2.length - 6) + ', см. разбор</div>');
+      var cont = go.length ? '<div class="cn">продолжается: ' + go.map(function (it) { return MARK[it.tone]; }).filter(function (v, j, arr) { return arr.indexOf(v) === j; }).join(' ') + '</div>' : '';
+      var free = Math.max(1, 9 - lines.length);
+      x += '<div class="mc"><div class="mt">' + MF[mi2] + '</div>' + lines.join('') + cont + new Array(free + 1).join('<div class="nl"></div>') + '</div>';
+    }
+    x += '</div><div class="cf">Даты рассчитаны по Вашей карте рождения. Что происходит в каждый период и что делать, написано на страницах разбора. Пустые строки для Ваших планов</div>' +
+      '<div class="chd">@oksmirnova.astrolog</div></div>';
+    return x;
+  }
+
   var st = document.createElement('style');
-  st.textContent = '@page{@top-left{content:"' + SPACED.replace(/"/g, '') + '";font-family:Arial,sans-serif;font-size:7pt;color:#D9B58F;vertical-align:bottom;padding-bottom:22pt}}@page full{@top-left{content:none}}';
+  st.textContent = '@page{@top-left{content:"' + SPACED.replace(/"/g, '') + '";font-family:Arial,sans-serif;font-size:7pt;color:#D9B58F;vertical-align:bottom;padding-bottom:22pt}}@page full{@top-left{content:none}}@page cal{@top-left{content:none}}';
   document.head.appendChild(st);
   window.__T = {links: links, why: why, hard: HARD.length, dual: DUAL.length, good: GOOD.length};
   document.getElementById('res').innerHTML = h;
+  // календарь: высота клеток месяцев по оставшемуся месту листа (растяжение сетки Chrome при печати не держит)
+  var cl = document.querySelector('.cal');
+  if (cl) {
+    var mg = cl.querySelector('.mg'), cb = cl.getBoundingClientRect(), tail = cl.querySelector('.cf').offsetHeight + cl.querySelector('.chd').offsetHeight + 30;
+    var rh = Math.floor((cb.bottom - 20 * 4 / 3 - tail - mg.getBoundingClientRect().top - 3 * 8) / 4);
+    mg.style.gridTemplateRows = 'repeat(4,' + rh + 'px)'; mg.style.flex = 'none';
+  }
   document.body.classList.add('ready');
 })();
