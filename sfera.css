@@ -99,3 +99,32 @@ ul.st.h li:before{color:#D69C88}
 .cal .nl{border-bottom:1px solid #E3D8C8;height:11pt}
 .cal .cf{font-size:7.6pt;color:#5E5A55;margin-top:8pt}
 .cal .chd{margin-top:5pt;font-size:8pt;color:#8A6A4C}
+/* подарки полного тарифа: лист целей, дневник, трекер (светлые, под печать), 29.11.2026 */
+.cal.lp .ch{font-size:25pt}
+.cal.lp .cm{font-size:9.5pt;margin-bottom:12pt;max-width:470pt}
+.cal.lp .nl{height:15pt}
+.cal.lp .chd{margin-top:auto}
+.cal .gs{border:1px solid #D9C9B2;border-radius:10pt;background:#FFFDF9;padding:8pt 12pt 6pt;margin-bottom:9pt}
+.cal .gh{font-family:"Playfair Display",serif;font-style:italic;font-size:14pt;color:#8A6A4C;margin-bottom:2pt}
+.cal .gh.ok{color:#9A6E2F}.cal .gh.bad{color:#A0463A}
+.cal .gw{margin-top:4pt}
+.cal .gd{font-size:8.6pt;color:#5E5A55}.cal .gd b{color:#1E2226;font-weight:600}
+.cal .gl3{font-size:7pt;color:#8A8278;margin-top:1pt}
+.cal.lp .gw .nl{height:12pt}
+.cal .gx{font-size:8pt;font-style:italic;color:#8A8278;margin:4pt 0 0}
+.cal .dh{display:flex;gap:14pt;margin-bottom:8pt}.cal .dh>div{flex:1}.cal .dh .ds{flex:none;width:110pt}
+.cal small{font-size:7pt;color:#8A8278;letter-spacing:.5pt}
+.cal .dl{display:flex;flex-direction:column;gap:5pt;margin-bottom:9pt}
+.cal .dd{display:flex;border:1px solid #D9C9B2;border-radius:8pt;background:#FFFDF9;height:47pt;overflow:hidden}
+.cal .dn{flex:none;width:46pt;border-right:1px solid #E3D8C8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.cal .dn b{font-family:"Playfair Display",serif;font-size:17pt;color:#8A6A4C;font-weight:600}.cal .dn span{font-size:6.5pt;color:#8A8278}.cal .dn i{font-style:normal;font-size:7pt;color:#B0A796;margin-top:2pt}
+.cal .dc{flex:1;display:flex}.cal .dc>div{flex:1;padding:3pt 7pt;border-right:1px dotted #E3D8C8}.cal .dc>div:last-child{border-right:0}
+.cal .tm{width:200pt;margin-bottom:6pt}
+.cal .tt{border:1px solid #D9C9B2;border-radius:10pt;background:#FFFDF9;padding:6pt 8pt;margin-bottom:9pt}
+.cal .th,.cal .tr{display:flex;align-items:center}
+.cal .tn{flex:none;width:122pt;border-bottom:1px solid #E3D8C8;align-self:stretch;margin-right:4pt}
+.cal .th .tn{border:0}
+.cal .th span{flex:1;text-align:center;font-size:6.3pt;color:#8A6A4C;font-weight:600}
+.cal .tr{height:36pt}
+.cal .tr span{flex:1;height:11pt;margin:0 1pt;border:1px solid #D9C9B2;border-radius:2.5pt}
+.cal>*{flex-shrink:0}

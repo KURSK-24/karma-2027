@@ -151,6 +151,7 @@
   TOCL.push(['Опорная сфера 1: ' + cap(HN[links[0]]), 'l0'], ['Опорная сфера 2: ' + cap(HN[links[1]]), 'l1']);
   if (TAR === 'full') TOCL.push(['Тайная сфера: ' + cap(HN[links[2]]), 'sec'], ['Полная компенсаторика', 'komp'], ['Аскеза на самый напряжённый период', 'ask']);
   else TOCL.push(['Компенсаторика: что делать', 'komp']);
+  if (TAR === 'full') TOCL.push(['Подарок: лист целей 2027', 'celi'], ['Подарок: дневник «21 день до первого большого изменения»', 'dnev'], ['Подарок: трекер новых привычек', 'trek']);
   TOCL.push(['Календарь 2027 на одном листе', 'cal']);
 
   function fp(inner) { return '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' + inner + '<div class="handle">@oksmirnova.astrolog</div></div>'; }
@@ -231,6 +232,58 @@
       '<div class="card"><div class="t">' + e(ask[0]) + '</div><p style="margin:8pt 0 0">' + e(ask[1]) + '</p></div>' +
       (hardest ? '<h3>С какого дня начать</h3><p>Начните за 7 дней до самого напряжённого периода года в Вашей сфере, он начинается ' + dmy(hardest.ps[0].ws[0][0]) + '. Тогда к его началу у Вас уже будет новая привычка</p>' : '') + '</div>';
   }
+  // подарки полного тарифа: лист целей, дневник 21 день, трекер привычек (светлые, под печать), 29.11.2026
+  if (TAR === 'full') h += giftPages();
+  function giftPages() {
+    var Y0 = Date.UTC(2027, 0, 1), Y1 = Date.UTC(2028, 0, 1);
+    var srcs = [{nm: 'тревога: ' + VS.t.toLowerCase(), ps: O.per}];
+    links.forEach(function (lh) { srcs.push({nm: HN[lh], ps: per(lh)}); });
+    function wins(tone) {
+      var out = [], seen = {};
+      srcs.forEach(function (sx) { sx.ps.forEach(function (p) { if (p.tone !== tone) return; p.ws.forEach(function (w) {
+        var s = Math.max(w[0], Y0), f = Math.min(w[1], Y1 - 1); if (s > f) return;
+        var k = s + '-' + f; if (seen[k]) { if (seen[k].nm.indexOf(sx.nm) < 0) seen[k].nm.push(sx.nm); return; }
+        seen[k] = {s: s, f: f, nm: [sx.nm]}; out.push(seen[k]);
+      }); }); });
+      out.forEach(function (o) { o.nm = o.nm.join(', '); });
+      return out.sort(function (a, b) { return a.s - b.s; });
+    }
+    function sheet(key, kick, title, sub, inner) {
+      return '<div class="cal lp">' + mk(key) + '<div class="ck">КОД СПОКОЙСТВИЯ 2027 · ' + e(kick) + '</div><div class="ch">' + title + '</div><div class="cm">' + sub + '</div>' + inner + '<div class="chd">@oksmirnova.astrolog</div></div>';
+    }
+    var lines = function (n) { return new Array(n + 1).join('<div class="nl"></div>'); };
+    var OKW = wins('ok'), BADW = wins('bad'), okMore = OKW.length > 6 ? OKW.length - 6 : 0, badMore = BADW.length > 5 ? BADW.length - 5 : 0;
+    function dm2(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); }
+    // лист целей
+    var g = '<div class="gs"><div class="gh ok">★ Окна возможностей: что начинать</div>' +
+      (OKW.length ? OKW.slice(0, 6).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="gl3">Моя цель:</div><div class="nl"></div></div>'; }).join('') +
+        (okMore ? '<div class="gx">и ещё ' + okMore + ' окон, они в календаре на последней странице</div>' : '') : '<p class="gx">Явных окон в 2027 году нет: цели ставьте на спокойные месяцы из календаря на последней странице</p>') +
+      '</div><div class="gs"><div class="gh bad">▲ Тревожные недели: что не трогать</div>' +
+      (BADW.length ? BADW.slice(0, 5).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="gl3">Что не начинаю и не решаю в эти даты:</div><div class="nl"></div></div>'; }).join('') +
+        (badMore ? '<div class="gx">и ещё ' + badMore + ', они в календаре на последней странице</div>' : '') : '<p class="gx">Сильных тревожных периодов в 2027 году нет</p>') + '</div>';
+    var x = sheet('celi', 'ЛИСТ ЦЕЛЕЙ', 'Лист целей 2027', 'Цели на год под Ваши даты: что начинать в окна возможностей, а что не трогать в тревожные недели', g +
+      '<div class="gs"><div class="gh">Мои главные цели на 2027 год</div>' + lines(4) + '</div>');
+    // дневник 21 день: две страницы
+    function days(a, b) {
+      var r = '';
+      for (var d = a; d <= b; d++) r += '<div class="dd"><div class="dn"><b>' + d + '</b><span>день</span><i>__.__</i></div><div class="dc"><div><small>Что тревожило</small></div><div><small>Что я сделала</small></div><div><small>Что сдвинулось</small></div></div></div>';
+      return '<div class="dl">' + r + '</div>';
+    }
+    x += sheet('dnev', 'ДНЕВНИК', '21 день до первого большого изменения', 'Начать можно в любой день. Выберите одно изменение из своего разбора и 21 день коротко записывайте: что тревожило, что сделали, что сдвинулось',
+      '<div class="dh"><div><small>Моё изменение</small><div class="nl"></div></div><div class="ds"><small>Начала</small><div class="nl"></div></div></div>' + days(1, 10));
+    x += sheet('dnev2', 'ДНЕВНИК', '21 день: продолжение', 'Через три недели первое большое изменение уже случилось, и Вы видите его своими глазами, а не держите в голове', days(11, 21) +
+      '<div class="gs"><div class="gh">Что изменилось за 21 день</div>' + lines(2) + '</div>');
+    // трекер привычек
+    var th = '<div class="th"><div class="tn"></div>' + Array.apply(null, Array(31)).map(function (_, i) { return '<span>' + (i + 1) + '</span>'; }).join('') + '</div>';
+    var tr = '', trow = '<div class="tr"><div class="tn"></div>' + new Array(32).join('<span></span>') + '</div>';
+    for (var t = 0; t < 10; t++) tr += trow;
+    x += sheet('trek', 'ТРЕКЕР', 'Трекер новых привычек', 'Маленький шаг из Вашего разбора превращается в привычку: отмечайте каждый день и смотрите, где держите ритм',
+      '<div class="tm"><small>Месяц</small><div class="nl"></div></div>' +
+      '<p class="gx" style="margin:0 0 8pt">Слева впишите 1-3 действия из компенсаторики Вашего разбора (страница ' + pg('komp') + ') и ещё свои. Каждый день, когда сделали, закрасьте клетку</p>' +
+      '<div class="tt">' + th + tr + '</div>' + '<div class="gs"><div class="gh">Что заметила в конце месяца</div>' + lines(5) + '</div>' +
+      '<p class="gx">Распечатайте этот лист несколько раз: по одному на каждый месяц</p>');
+    return x;
+  }
   // задняя обложка
   h += '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' +
     '<div class="sk" style="position:absolute;left:44pt;top:200pt">КОД СПОКОЙСТВИЯ 2027 <span class="kl" style="width:150pt"></span><span style="color:#F1EADF;font-size:14pt">✦</span></div>' +
@@ -302,7 +355,7 @@
   window.__T = {links: links, why: why, hard: HARD.length, dual: DUAL.length, good: GOOD.length};
   document.getElementById('res').innerHTML = h;
   // календарь: высота клеток месяцев по оставшемуся месту листа (растяжение сетки Chrome при печати не держит)
-  var cl = document.querySelector('.cal');
+  var cl = document.querySelector('.cal:not(.lp)');
   if (cl) {
     var mg = cl.querySelector('.mg'), cb = cl.getBoundingClientRect(), tail = cl.querySelector('.cf').offsetHeight + cl.querySelector('.chd').offsetHeight + 30;
     var rh = Math.floor((cb.bottom - 20 * 4 / 3 - tail - mg.getBoundingClientRect().top - 3 * 8) / 4);
