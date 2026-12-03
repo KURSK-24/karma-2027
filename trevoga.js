@@ -99,6 +99,26 @@
     }); });
     return res.sort(function (x, y) { return x.s - y.s; }).slice(0, 5);
   }
+  // тексты периодов для 11 и 12 домов (когда в HLIB null) + fallback по планетам
+  var H_EXTRA = {
+    11: {
+      ok: {txt: ['В 2027 через друзей, сообщества и единомышленников приходят нужные люди и свежие идеи. Проще находить поддержку и выходить на общие проекты'], ev: ['новые полезные знакомства', 'поддержка от друзей или группы', 'удачная совместная цель'], rec: ['чаще бывайте среди своих людей', 'озвучьте планы тем, кому доверяете', 'принимайте приглашения на встречи']},
+      du: {txt: ['Круг общения меняется: часть старых связей отходит, на их место приходят люди с общими ценностями и новыми масштабами'], ev: ['смена круга общения', 'новый коллектив или сообщество', 'переоценка планов на будущее'], rec: ['смотрите, кто рядом в трудный момент', 'не держитесь за случайных людей', 'стройте реальные планы без иллюзий']},
+      bad: {txt: ['В эти даты легко почувствовать себя чужой среди людей или разочароваться в обещаниях окружения. Старые планы требуют проверки на прочность'], ev: ['разногласия с друзьями или командой', 'перенос общих планов', 'ощущение, что опоры снаружи мало'], rec: ['не верьте громким обещаниям на слово', 'сократите пустые чаты и сравнения', 'проверяйте договорённости в команде']}
+    },
+    12: {
+      ok: {txt: ['Хорошее время для тишины, восстановления нервной системы и внутренней работы. Ответы приходят спокойно, без внешней суеты'], ev: ['глубокий отдых и выдох', 'ясность в запутанном вопросе', 'удачная поездка или уединение'], rec: ['выделите время на отдых и сон', 'отпустите то, что давно просит завершения', 'меньше делитесь планами раньше времени']},
+      du: {txt: ['Меняется Ваш внутренний ритм: старые способы отдыхать и прятаться от нагрузки перестают работать, пора настраивать бережный режим'], ev: ['усталость от прежнего темпа', 'возврат старой незакрытой темы', 'желание побыть в тишине'], rec: ['не выжимайте себя на силе воли', 'закройте один старый хвост', 'уберите лишний шум вечером']},
+      bad: {txt: ['Накрывает скрытая усталость и внутренний шум: кажется, что силы уходят в никуда. Важно не принимать решений на фоне недосыпа и не тащить всё в одиночку'], ev: ['эмоциональные качели и сбой сна', 'наплыв старых переживаний', 'желание всё бросить и исчезнуть'], rec: ['сократите лишние встречи и новости', 'оставьте 20 минут тишины каждый день', 'отложите резкие решения до спокойной недели']}
+    }
+  };
+  function linkLib(h, T, tn) {
+    var l = HLIB[h] ? LIBS[HLIB[h]] : null;
+    if (l && l.lib && l.lib[T] && l.lib[T][tn]) return l.lib[T][tn];
+    if (h === 1 && typeof V_PER_SELF !== 'undefined' && V_PER_SELF[tn]) return V_PER_SELF[tn];
+    if (H_EXTRA[h] && H_EXTRA[h][tn]) return H_EXTRA[h][tn];
+    return null;
+  }
   function linkSec(h, idx, secret) {
     var ps = per(h), lib = HLIB[h] ? LIBS[HLIB[h]] : null, nm = cap(HN[h]);
     var wtxt = V_WHY[why[h]].replace('{in}', SPHIN);
@@ -110,19 +130,27 @@
     x += '<h3>Почему она связана с Вашей тревогой</h3><p>' + e(wtxt) + '</p>' +
       '<p>Тревога ' + e(VS.ab) + ' у Вас зависит ' + e(V_HL[h]) + '</p>';
     if (gr.length) {
-      x += '<h3>Периоды 2027 года в этой сфере</h3>';
+      x += '<h3>Периоды 2027 года в этой сфере и что будет происходить</h3>';
       gr.forEach(function (g) {
         var byT = {}; g.ps.forEach(function (p) { (byT[p.T] = byT[p.T] || []).push(p); });
         Object.keys(byT).forEach(function (T) {
           var lab = PHD[T + (g.tn === 'ok' ? '+' : '-')] || '';
-          x += '<div class="card">' + PILL[g.tn] + '<div class="t">' + e(PNR[T] + (lab ? ': ' + lab : '')) + '</div>' + dates(byT[T]).map(function (d) { return '<div class="dp ' + (g.tn === 'bad' ? 'h' : '') + '">' + CAL + d + '</div>'; }).join('') + '</div>';
+          var det = linkLib(h, T, g.tn);
+          var hc = g.tn === 'bad' ? 'h' : '';
+          x += '<div class="card">' + PILL[g.tn] + '<div class="t">' + e(PNR[T] + (lab ? ': ' + lab : '')) + '</div>' + dates(byT[T]).map(function (d) { return '<div class="dp ' + hc + '">' + CAL + d + '</div>'; }).join('') + '</div>';
+          if (det) {
+            if (det.txt && det.txt.length) x += det.txt.map(function (t) { return '<p>' + e(t) + '</p>'; }).join('');
+            if (det.ev && det.ev.length) x += '<h4>Возможные события</h4><ul class="st ' + hc + '">' + det.ev.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
+            if (det.rec && det.rec.length) x += '<h4>Рекомендации на эти даты</h4><ul class="st ' + hc + '">' + det.rec.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
+          }
         });
       });
     } else x += '<p>В 2027 году медленные планеты эту сферу почти не затрагивают. Тем важнее она как опора: здесь спокойно, и сюда можно уходить, когда тревожно в главной сфере</p>';
     if (ov.length) x += '<h3>Когда она включается вместе с тревогой</h3><p>В эти даты напряжение в сфере «' + e(VS.t) + '» совпадает с периодами в сфере «' + e(HN[h]) + '». Именно тогда тревога ощущается сильнее всего, и именно здесь помогает действие из этой сферы</p>' +
       ov.map(function (o) { return '<div class="dp ' + (o.tone === 'bad' ? 'h' : '') + '">' + CAL + o.k + '</div>'; }).join('');
     x += '<h3>Что сделать в этой сфере</h3><p>' + e(V_DO[h]) + '</p>';
-    if (secret && (HOUSE_ACT[h] || []).length) x += '<ul class="st">' + HOUSE_ACT[h].map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
+    if ((HOUSE_ACT[h] || []).length) x += '<ul class="st">' + HOUSE_ACT[h].map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>';
+    if (secret && lib && lib.komp && lib.komp.length) x += '<h4>Бытовые шаги компенсаторики для тайной сферы</h4>' + kompList(lib.komp.slice(0, 3));
     return x + '</div>';
   }
   // соляр по главной сфере (как в Карме)
@@ -252,34 +280,84 @@
       return '<div class="cal lp">' + mk(key) + '<div class="ck">КОД СПОКОЙСТВИЯ 2027 · ' + e(kick) + '</div><div class="ch">' + title + '</div><div class="cm">' + sub + '</div>' + inner + '<div class="chd">@oksmirnova.astrolog</div></div>';
     }
     var lines = function (n) { return new Array(n + 1).join('<div class="nl"></div>'); };
-    var OKW = wins('ok'), BADW = wins('bad'), okMore = OKW.length > 6 ? OKW.length - 6 : 0, badMore = BADW.length > 5 ? BADW.length - 5 : 0;
+    var OKW = wins('ok'), BADW = wins('bad'), okMore = OKW.length > 4 ? OKW.length - 4 : 0, badMore = BADW.length > 4 ? BADW.length - 4 : 0;
     function dm2(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); }
-    // лист целей
+    var H_OK = {
+      money: 'поднять цену, запустить новый источник дохода или закрыть старый вопрос с деньгами',
+      work: 'показать результаты, просить рост или запускать рабочий проект',
+      love: 'важный разговор, сближение или новый шаг в паре',
+      home: 'обустройство жилья, семейная договорённость или переезд',
+      self: 'выход на публику, смелый шаг и заявление о себе',
+      rest: 'планирование отдыха, восстановление режима и разгрузка графика',
+      default: 'смелый шаг вперёд и закрепление результата в этой сфере'
+    };
+    var H_BAD = {
+      money: 'не брать кредиты на эмоциях, не подписывать без проверки и не вкладывать в «быстрый рост»',
+      work: 'не увольняться сгоряча, фиксировать условия и сроки письменно',
+      love: 'не ставить ультиматумов в моменте и не выяснять отношения на усталости',
+      home: 'не принимать резких решений по жилью и не тянуть весь быт одной',
+      self: 'не сравнивать себя с другими и не менять всё за один день',
+      rest: 'не набирать лишних обязательств и не жить в долг у сна',
+      default: 'не рубить сплеча и держать запас времени и сил'
+    };
+    function pickHint(nm, map) {
+      var low = String(nm || '').toLowerCase();
+      if (/деньг|долг/.test(low)) return map.money;
+      if (/работ|карьер/.test(low)) return map.work;
+      if (/отнош/.test(low)) return map.love;
+      if (/дом|семь/.test(low)) return map.home;
+      if (/уверен|подач|общен|люд/.test(low)) return map.self;
+      if (/сил|здоров|отдых/.test(low)) return map.rest;
+      return map.default;
+    }
+    var HAB_H = {
+      1: 'Одно действие, где Вас видно',
+      2: 'Учёт денег 5 минут вечером',
+      3: 'Отвечать на важные письма сразу',
+      4: 'Порядок в одном месте дома',
+      5: 'Час на дело для радости',
+      6: 'Сон и режим без перегруза',
+      7: 'Честная договорённость с людьми',
+      8: 'Контроль долгов и общих трат',
+      9: 'Шаг к обучению или росту',
+      10: 'Показать свой рабочий результат',
+      11: 'Разговор со «своим» человеком',
+      12: '20 минут тишины без телефона'
+    };
+    var askNow = V_ASKEZA[sgn(P.Moon)];
+    var secHab = HAB_H[links[2]] || 'Шаг в тайной сфере';
+    var l0Hab = HAB_H[links[0]] || 'Шаг в опорной сфере';
+    function cleanTitle(s) { return String(s || '').replace(/\.\s*$/, ''); }
+    // лист целей (с ориентирами из разбора + строками для себя)
     var g = '<div class="gs"><div class="gh ok">★ Окна возможностей: что начинать</div>' +
-      (OKW.length ? OKW.slice(0, 6).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="gl3">Моя цель:</div><div class="nl"></div></div>'; }).join('') +
+      (OKW.length ? OKW.slice(0, 4).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Ориентир: ' + e(pickHint(w.nm, H_OK)) + '</div><div class="gl3">Моя цель:</div><div class="nl"></div></div>'; }).join('') +
         (okMore ? '<div class="gx">и ещё ' + okMore + ' окон, они в календаре на последней странице</div>' : '') : '<p class="gx">Явных окон в 2027 году нет: цели ставьте на спокойные месяцы из календаря на последней странице</p>') +
       '</div><div class="gs"><div class="gh bad">▲ Тревожные недели: что не трогать</div>' +
-      (BADW.length ? BADW.slice(0, 5).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="gl3">Что не начинаю и не решаю в эти даты:</div><div class="nl"></div></div>'; }).join('') +
+      (BADW.length ? BADW.slice(0, 4).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Стоп-правило: ' + e(pickHint(w.nm, H_BAD)) + '</div><div class="gl3">Что не начинаю и не решаю в эти даты:</div><div class="nl"></div></div>'; }).join('') +
         (badMore ? '<div class="gx">и ещё ' + badMore + ', они в календаре на последней странице</div>' : '') : '<p class="gx">Сильных тревожных периодов в 2027 году нет</p>') + '</div>';
-    var x = sheet('celi', 'ЛИСТ ЦЕЛЕЙ', 'Лист целей 2027', 'Цели на год под Ваши даты: что начинать в окна возможностей, а что не трогать в тревожные недели', g +
-      '<div class="gs"><div class="gh">Мои главные цели на 2027 год</div>' + lines(4) + '</div>');
+    var x = sheet('celi', 'ЛИСТ ЦЕЛЕЙ', 'Лист целей 2027', 'Цели на год под Ваши даты: ориентиры уже вписаны по карте, внизу оставьте место для своих формулировок', g +
+      '<div class="gs"><div class="gh">Мои главные цели на 2027 год</div><div class="pfv">1. Опора в сфере «' + e(VS.t) + '»: ' + e(cleanTitle(KOMP[0][0])) + '</div><div class="pfv">2. Рычаг тайной сферы («' + e(HN[links[2]]) + '»): ' + e(secHab) + '</div>' + lines(2) + '</div>');
     // дневник 21 день: две страницы
     function days(a, b) {
       var r = '';
       for (var d = a; d <= b; d++) r += '<div class="dd"><div class="dn"><b>' + d + '</b><span>день</span><i>__.__</i></div><div class="dc"><div><small>Что тревожило</small></div><div><small>Что я сделала</small></div><div><small>Что сдвинулось</small></div></div></div>';
       return '<div class="dl">' + r + '</div>';
     }
-    x += sheet('dnev', 'ДНЕВНИК', '21 день до первого большого изменения', 'Начать можно в любой день. Выберите одно изменение из своего разбора и 21 день коротко записывайте: что тревожило, что сделали, что сдвинулось',
-      '<div class="dh"><div><small>Моё изменение</small><div class="nl"></div></div><div class="ds"><small>Начала</small><div class="nl"></div></div></div>' + days(1, 10));
+    x += sheet('dnev', 'ДНЕВНИК', '21 день до первого большого изменения', 'Начать можно в любой день. Главный фокус уже вписан по Вашей карте - 21 день коротко отмечайте сдвиги',
+      '<div class="dh"><div><small>Моё изменение (по карте)</small><div class="pfv">' + e(askNow[0]) + ' + ' + e(secHab) + '</div></div><div class="ds"><small>Начала</small><div class="nl"></div></div></div>' + days(1, 10));
     x += sheet('dnev2', 'ДНЕВНИК', '21 день: продолжение', 'Через три недели первое большое изменение уже случилось, и Вы видите его своими глазами, а не держите в голове', days(11, 21) +
       '<div class="gs"><div class="gh">Что изменилось за 21 день</div>' + lines(2) + '</div>');
-    // трекер привычек
+    // трекер привычек: первые 5 строк уже заполнены из разбора, остальные 5 для своих шагов
+    var preH = [cleanTitle(KOMP[0][0]), cleanTitle(KOMP[1][0]), askNow[0], secHab, l0Hab];
     var th = '<div class="th"><div class="tn"></div>' + Array.apply(null, Array(31)).map(function (_, i) { return '<span>' + (i + 1) + '</span>'; }).join('') + '</div>';
-    var tr = '', trow = '<div class="tr"><div class="tn"></div>' + new Array(32).join('<span></span>') + '</div>';
-    for (var t = 0; t < 10; t++) tr += trow;
-    x += sheet('trek', 'ТРЕКЕР', 'Трекер новых привычек', 'Маленький шаг из Вашего разбора превращается в привычку: отмечайте каждый день и смотрите, где держите ритм',
+    var tr = '', cells31 = new Array(32).join('<span></span>');
+    for (var t = 0; t < 10; t++) {
+      var lb = preH[t] ? e(preH[t]) : '';
+      tr += '<div class="tr"><div class="tn' + (lb ? ' pf' : '') + '">' + lb + '</div>' + cells31 + '</div>';
+    }
+    x += sheet('trek', 'ТРЕКЕР', 'Трекер новых привычек', 'Первые 5 привычек уже вписаны из Вашего разбора (компенсаторика, аскеза и связанные сферы) - внизу строки под свои шаги',
       '<div class="tm"><small>Месяц</small><div class="nl"></div></div>' +
-      '<p class="gx" style="margin:0 0 8pt">Слева впишите 1-3 действия из компенсаторики Вашего разбора (страница ' + pg('komp') + ') и ещё свои. Каждый день, когда сделали, закрасьте клетку</p>' +
+      '<p class="gx" style="margin:0 0 8pt">Каждый день, когда сделали шаг, закрасьте клетку. Дополнить детали можно со страницы ' + pg('komp') + '</p>' +
       '<div class="tt">' + th + tr + '</div>' + '<div class="gs"><div class="gh">Что заметила в конце месяца</div>' + lines(5) + '</div>' +
       '<p class="gx">Распечатайте этот лист несколько раз: по одному на каждый месяц</p>');
     return x;

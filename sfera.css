@@ -22,6 +22,7 @@ h2{font-family:"Playfair Display",serif;font-weight:600;font-size:33pt;line-heig
 .badge img{width:62pt;margin-top:4pt}
 h3{font-family:"Playfair Display",serif;font-style:italic;font-weight:400;font-size:24pt;color:#DDB892;margin:16pt 0 8pt;display:flex;align-items:center;gap:10pt;break-after:avoid}
 h3:after{content:"";flex:1;max-width:150pt;height:1px;background:#8E7A63}
+h4{font-family:"Playfair Display",serif;font-style:italic;font-weight:400;font-size:17pt;color:#DDB892;margin:11pt 0 6pt;break-after:avoid}
 h3.q{font-size:20pt;line-height:1.25;display:block}
 h3.q:after{display:none}
 .card{background:#1A2B31;border:1px solid rgba(217,180,143,.32);border-radius:13pt;padding:16pt 18pt;margin:0 0 14pt;break-inside:avoid}
@@ -122,7 +123,10 @@ ul.st.h li:before{color:#D69C88}
 .cal .tm{width:200pt;margin-bottom:6pt}
 .cal .tt{border:1px solid #D9C9B2;border-radius:10pt;background:#FFFDF9;padding:6pt 8pt;margin-bottom:9pt}
 .cal .th,.cal .tr{display:flex;align-items:center}
-.cal .tn{flex:none;width:122pt;border-bottom:1px solid #E3D8C8;align-self:stretch;margin-right:4pt}
+.cal .tn{flex:none;width:128pt;border-bottom:1px solid #E3D8C8;align-self:stretch;margin-right:4pt}
+.cal .tn.pf{font-size:7.3pt;line-height:1.15;color:#2C2620;font-weight:500;display:flex;align-items:flex-end;padding-bottom:3pt}
+.cal .pfv{font-size:8.6pt;line-height:1.25;color:#2C2620;font-weight:500;padding:3pt 0 2pt;border-bottom:1px solid #E3D8C8}
+.cal .pfh{font-size:7.6pt;line-height:1.25;color:#5E5A55;font-style:italic;margin:1pt 0 2pt}
 .cal .th .tn{border:0}
 .cal .th span{flex:1;text-align:center;font-size:6.3pt;color:#8A6A4C;font-weight:600}
 .cal .tr{height:36pt}
