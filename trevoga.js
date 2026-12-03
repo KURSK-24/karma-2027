@@ -179,7 +179,7 @@
   TOCL.push(['Опорная сфера 1: ' + cap(HN[links[0]]), 'l0'], ['Опорная сфера 2: ' + cap(HN[links[1]]), 'l1']);
   if (TAR === 'full') TOCL.push(['Тайная сфера: ' + cap(HN[links[2]]), 'sec'], ['Полная компенсаторика', 'komp'], ['Аскеза на самый напряжённый период', 'ask']);
   else TOCL.push(['Компенсаторика: что делать', 'komp']);
-  if (TAR === 'full') TOCL.push(['Подарок: лист целей 2027', 'celi'], ['Подарок: дневник «21 день до первого большого изменения»', 'dnev'], ['Подарок: трекер новых привычек', 'trek']);
+  if (TAR === 'full') TOCL.push(['Как пользоваться планировщиком (с телефона и на бумаге)', 'guide'], ['Подарок: лист целей 2027', 'celi'], ['Подарок: дневник «21 день до первого большого изменения»', 'dnev'], ['Подарок: трекер новых привычек', 'trek']);
   TOCL.push(['Календарь 2027 на одном листе', 'cal']);
 
   function fp(inner) { return '<div class="fp"><img class="lv1" src="img/pdf/p1_4.png"><img class="lv2" src="img/pdf/p1_7.png">' + inner + '<div class="handle">@oksmirnova.astrolog</div></div>'; }
@@ -280,7 +280,7 @@
       return '<div class="cal lp">' + mk(key) + '<div class="ck">КОД СПОКОЙСТВИЯ 2027 · ' + e(kick) + '</div><div class="ch">' + title + '</div><div class="cm">' + sub + '</div>' + inner + '<div class="chd">@oksmirnova.astrolog</div></div>';
     }
     var lines = function (n) { return new Array(n + 1).join('<div class="nl"></div>'); };
-    var OKW = wins('ok'), BADW = wins('bad'), okMore = OKW.length > 4 ? OKW.length - 4 : 0, badMore = BADW.length > 4 ? BADW.length - 4 : 0;
+    var OKW = wins('ok'), BADW = wins('bad'), okMore = OKW.length > 3 ? OKW.length - 3 : 0, badMore = BADW.length > 3 ? BADW.length - 3 : 0;
     function dm2(ms) { var d = new Date(ms); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1); }
     var H_OK = {
       money: 'поднять цену, запустить новый источник дохода или закрыть старый вопрос с деньгами',
@@ -328,38 +328,50 @@
     var secHab = HAB_H[links[2]] || 'Шаг в тайной сфере';
     var l0Hab = HAB_H[links[0]] || 'Шаг в опорной сфере';
     function cleanTitle(s) { return String(s || '').replace(/\.\s*$/, ''); }
-    // лист целей (с ориентирами из разбора + строками для себя)
+    // страница-инструкция перед планировщиком: что делать на телефоне и на бумаге
+    var x = '<div class="newp">' + mk('guide') + head('ПЛАНИРОВЩИК 2027', 'КАК С ЭТИМ РАБОТАТЬ') +
+      '<p>Дальше идут 4 инструмента под Вашу дату: <b>Лист целей</b>, <b>Дневник «21 день»</b>, <b>Трекер привычек</b> и <b>Календарь 2027</b>. Главные ориентиры и привычки уже вписаны туда из Вашего разбора</p>' +
+      '<div class="card"><div class="pill g">ЕСЛИ ВЫ С ТЕЛЕФОНА (ПЕЧАТАТЬ НЕ ОБЯЗАТЕЛЬНО)</div><ul class="st" style="margin-top:10pt">' +
+      '<li><b>Лист целей и Календарь 2027:</b> просто сохраните их скриншотом в альбом «Избранное» на телефоне и открывайте перед покупками, поездками и решениями</li>' +
+      '<li><b>Дневник «21 день»:</b> не нужно писать внутри PDF - откройте обычную заметку в телефоне и каждый вечер за 2 минуты отвечайте на 3 вопроса со страницы (Что тревожило, Что сделала, Что сдвинулось)</li>' +
+      '<li><b>Трекер привычек:</b> Ваши 5 шагов уже вписаны в таблицу. Перенесите их в чеклист Заметок в телефоне или сделайте скрин трекера и ставьте точки встроенным маркером раз в день</li>' +
+      '</ul></div>' +
+      '<div class="card"><div class="pill d">ЕСЛИ ХОТИТЕ НА БУМАГЕ</div><ul class="st" style="margin-top:10pt">' +
+      '<li>Отправьте на печать только светлые страницы в конце файла (стр. ' + pg('celi') + '-' + pg('cal') + ') на обычной бумаге А4</li>' +
+      '<li>Календарь и трекер удобно повесить на холодильник или положить на стол: когда план перед глазами, про него не забываешь</li>' +
+      '</ul></div></div>';
+    // лист целей (крупный шрифт, топ-3 окна + топ-3 тревожных отрезка + главные цели)
     var g = '<div class="gs"><div class="gh ok">★ Окна возможностей: что начинать</div>' +
-      (OKW.length ? OKW.slice(0, 4).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Ориентир: ' + e(pickHint(w.nm, H_OK)) + '</div><div class="gl3">Моя цель:</div><div class="nl"></div></div>'; }).join('') +
-        (okMore ? '<div class="gx">и ещё ' + okMore + ' окон, они в календаре на последней странице</div>' : '') : '<p class="gx">Явных окон в 2027 году нет: цели ставьте на спокойные месяцы из календаря на последней странице</p>') +
+      (OKW.length ? OKW.slice(0, 3).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Ориентир: ' + e(pickHint(w.nm, H_OK)) + '</div><div class="nl"></div></div>'; }).join('') +
+        (okMore ? '<div class="gx">и ещё ' + okMore + ' окон - в календаре на последней странице</div>' : '') : '<p class="gx">Явных окон в 2027 году нет: цели ставьте на спокойные месяцы из календаря на последней странице</p>') +
       '</div><div class="gs"><div class="gh bad">▲ Тревожные недели: что не трогать</div>' +
-      (BADW.length ? BADW.slice(0, 4).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Стоп-правило: ' + e(pickHint(w.nm, H_BAD)) + '</div><div class="gl3">Что не начинаю и не решаю в эти даты:</div><div class="nl"></div></div>'; }).join('') +
-        (badMore ? '<div class="gx">и ещё ' + badMore + ', они в календаре на последней странице</div>' : '') : '<p class="gx">Сильных тревожных периодов в 2027 году нет</p>') + '</div>';
-    var x = sheet('celi', 'ЛИСТ ЦЕЛЕЙ', 'Лист целей 2027', 'Цели на год под Ваши даты: ориентиры уже вписаны по карте, внизу оставьте место для своих формулировок', g +
+      (BADW.length ? BADW.slice(0, 3).map(function (w) { return '<div class="gw"><div class="gd"><b>' + dm2(w.s) + ' - ' + dm2(w.f) + '</b> · ' + e(w.nm) + '</div><div class="pfh">Стоп-правило: ' + e(pickHint(w.nm, H_BAD)) + '</div><div class="nl"></div></div>'; }).join('') +
+        (badMore ? '<div class="gx">и ещё ' + badMore + ' - в календаре на последней странице</div>' : '') : '<p class="gx">Сильных тревожных периодов в 2027 году нет</p>') + '</div>';
+    x += sheet('celi', 'ЛИСТ ЦЕЛЕЙ · НА ТЕЛЕФОН ИЛИ НА ПЕЧАТЬ', 'Лист целей 2027', 'Готовая шпаргалка: ориентиры уже вписаны по Вашей дате. На телефоне сохраните скрин в «Избранное», на бумаге допишите свои цели ниже', g +
       '<div class="gs"><div class="gh">Мои главные цели на 2027 год</div><div class="pfv">1. Опора в сфере «' + e(VS.t) + '»: ' + e(cleanTitle(KOMP[0][0])) + '</div><div class="pfv">2. Рычаг тайной сферы («' + e(HN[links[2]]) + '»): ' + e(secHab) + '</div>' + lines(2) + '</div>');
-    // дневник 21 день: две страницы
+    // дневник 21 день: 3 просторные страницы по 7 дней (чтобы шрифт крупно читался с телефона)
     function days(a, b) {
       var r = '';
       for (var d = a; d <= b; d++) r += '<div class="dd"><div class="dn"><b>' + d + '</b><span>день</span><i>__.__</i></div><div class="dc"><div><small>Что тревожило</small></div><div><small>Что я сделала</small></div><div><small>Что сдвинулось</small></div></div></div>';
       return '<div class="dl">' + r + '</div>';
     }
-    x += sheet('dnev', 'ДНЕВНИК', '21 день до первого большого изменения', 'Начать можно в любой день. Главный фокус уже вписан по Вашей карте - 21 день коротко отмечайте сдвиги',
-      '<div class="dh"><div><small>Моё изменение (по карте)</small><div class="pfv">' + e(askNow[0]) + ' + ' + e(secHab) + '</div></div><div class="ds"><small>Начала</small><div class="nl"></div></div></div>' + days(1, 10));
-    x += sheet('dnev2', 'ДНЕВНИК', '21 день: продолжение', 'Через три недели первое большое изменение уже случилось, и Вы видите его своими глазами, а не держите в голове', days(11, 21) +
-      '<div class="gs"><div class="gh">Что изменилось за 21 день</div>' + lines(2) + '</div>');
-    // трекер привычек: первые 5 строк уже заполнены из разбора, остальные 5 для своих шагов
+    x += sheet('dnev', 'ДНЕВНИК · ДНИ 1-7', '21 день до сдвига', 'Можно НЕ печатать: просто откройте Заметки на телефоне и вечером за 2 минуты ответьте на 3 вопроса ниже по своему фокусу',
+      '<div class="dh"><div><small>Моё изменение (уже выбрано по карте)</small><div class="pfv">' + e(askNow[0]) + ' + ' + e(secHab) + '</div></div><div class="ds"><small>Начала</small><div class="nl"></div></div></div>' + days(1, 7));
+    x += sheet('dnev2', 'ДНЕВНИК · ДНИ 8-14', '21 день: вторая неделя', 'Продолжайте коротко отмечать в Заметках телефона или на распечатанном листе: к 14-му дню уже видна привычка', days(8, 14));
+    x += sheet('dnev3', 'ДНЕВНИК · ДНИ 15-21', '21 день: финиш', 'Три недели позади - зафиксируйте внизу, что изменилось за это время', days(15, 21) +
+      '<div class="gs"><div class="gh">Главный сдвиг за 21 день</div>' + lines(2) + '</div>');
+    // трекер привычек: 7 крупных строк (5 уже вписаны + 2 для себя)
     var preH = [cleanTitle(KOMP[0][0]), cleanTitle(KOMP[1][0]), askNow[0], secHab, l0Hab];
     var th = '<div class="th"><div class="tn"></div>' + Array.apply(null, Array(31)).map(function (_, i) { return '<span>' + (i + 1) + '</span>'; }).join('') + '</div>';
     var tr = '', cells31 = new Array(32).join('<span></span>');
-    for (var t = 0; t < 10; t++) {
+    for (var t = 0; t < 7; t++) {
       var lb = preH[t] ? e(preH[t]) : '';
       tr += '<div class="tr"><div class="tn' + (lb ? ' pf' : '') + '">' + lb + '</div>' + cells31 + '</div>';
     }
-    x += sheet('trek', 'ТРЕКЕР', 'Трекер новых привычек', 'Первые 5 привычек уже вписаны из Вашего разбора (компенсаторика, аскеза и связанные сферы) - внизу строки под свои шаги',
+    x += sheet('trek', 'ТРЕКЕР · НА ТЕЛЕФОН ИЛИ НА ПЕЧАТЬ', 'Трекер привычек', '5 главных шагов уже вписаны слева. С телефона: перенесите их в чеклист Заметок или ставьте точки маркером на скриншоте. На бумаге: закрашивайте клетки',
       '<div class="tm"><small>Месяц</small><div class="nl"></div></div>' +
-      '<p class="gx" style="margin:0 0 8pt">Каждый день, когда сделали шаг, закрасьте клетку. Дополнить детали можно со страницы ' + pg('komp') + '</p>' +
-      '<div class="tt">' + th + tr + '</div>' + '<div class="gs"><div class="gh">Что заметила в конце месяца</div>' + lines(5) + '</div>' +
-      '<p class="gx">Распечатайте этот лист несколько раз: по одному на каждый месяц</p>');
+      '<div class="tt">' + th + tr + '</div>' + '<div class="gs"><div class="gh">Итог месяца</div>' + lines(3) + '</div>' +
+      '<p class="gx">Подробное описание шагов компенсаторики - на странице ' + pg('komp') + '</p>');
     return x;
   }
   // задняя обложка
@@ -394,10 +406,10 @@
       var lanes = []; rw.w.forEach(function (it) { for (var l = 0; l < lanes.length && lanes[l] >= it.s; l++); lanes[l] = it.f; it.l = l; });
       rw.n = Math.max(1, lanes.length);
     });
-    var LW = 104, TW = 400, x = '<div class="cal">' + mk('cal') +
+    var LW = 114, TW = 390, x = '<div class="cal">' + mk('cal') +
       '<div class="ck">КОД СПОКОЙСТВИЯ 2027 · ' + e(NAME ? NAME.toUpperCase() : 'ЛИЧНЫЙ КАЛЕНДАРЬ') + '</div>' +
       '<div class="ch">Ваш 2027 на одном листе</div>' +
-      '<div class="cm">' + e(META) + ' · распечатайте и повесьте на видное место</div>' +
+      '<div class="cm">' + e(META) + ' · сохраните скрином в телефон или распечатайте на стену</div>' +
       '<div class="lg"><span><i class="b"></i>▲ тревога поднимается</span><span><i class="d"></i>◐ перемены: и шанс, и проверка</span><span><i class="g"></i>★ окно спокойствия, время действовать</span></div>' +
       '<div class="gt"><div class="gm" style="margin-left:' + LW + 'pt;width:' + TW + 'pt">' + MN.map(function (m) { return '<span>' + m + '</span>'; }).join('') + '</div>';
     rows.forEach(function (rw) {
@@ -414,12 +426,12 @@
       var a = Date.UTC(2027, mi2, 1), b = Date.UTC(2027, mi2 + 1, 1);
       var st2 = ev.filter(function (it) { return it.s >= a && it.s < b; }).sort(function (p, q) { return p.s - q.s || p.ri - q.ri; });
       var go = ev.filter(function (it) { return it.s < a && it.f >= a; });
-      var lines = st2.slice(0, 6).map(function (it) {
+      var lines = st2.slice(0, 5).map(function (it) {
         return '<div class="ln ' + it.tone + '"><span>' + MARK[it.tone] + '</span>' + (it.cut ? 'до ' + dm(it.f) : dm(it.s) + '-' + dm(it.f)) + ' <i>' + e(rows[it.ri].main ? 'тревога' : HN[links[it.ri - 1]]) + '</i></div>';
       });
-      if (st2.length > 6) lines.push('<div class="ln more">и ещё ' + (st2.length - 6) + ', см. разбор</div>');
+      if (st2.length > 5) lines.push('<div class="ln more">и ещё ' + (st2.length - 5) + ', см. разбор</div>');
       var cont = go.length ? '<div class="cn">продолжается: ' + go.map(function (it) { return MARK[it.tone]; }).filter(function (v, j, arr) { return arr.indexOf(v) === j; }).join(' ') + '</div>' : '';
-      var free = Math.max(1, 9 - lines.length);
+      var free = Math.max(1, 7 - lines.length);
       x += '<div class="mc"><div class="mt">' + MF[mi2] + '</div>' + lines.join('') + cont + new Array(free + 1).join('<div class="nl"></div>') + '</div>';
     }
     x += '</div><div class="cf">Даты рассчитаны по Вашей карте рождения. Что происходит в каждый период и что делать, написано на страницах разбора. Пустые строки для Ваших планов</div>' +
