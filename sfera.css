@@ -72,7 +72,7 @@ ul.st.h li:before{color:#D69C88}
 .handle{position:absolute;left:40pt;bottom:30pt;font-family:Manrope;font-size:8.5pt;color:#E7E0D4}
 /* календарь 2027 на одном листе (Тревога), светлый под печать, 29.11.2026 */
 @page cal{margin:0;background:#F7F2EA;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}}
-.cal{page:cal;width:206.4mm;height:292.1mm;box-shadow:0 0 0 6pt #F7F2EA;position:relative;overflow:hidden;background:#F7F2EA;color:#1E2226;break-before:page;padding:30pt 32pt 20pt;display:flex;flex-direction:column;font-size:10.5pt;line-height:1.35}
+.cal{page:cal;width:206.4mm;height:292.1mm;box-shadow:6pt 0 0 0 #F7F2EA;position:relative;overflow:hidden;background:#F7F2EA;color:#1E2226;break-before:page;padding:30pt 32pt 20pt;display:flex;flex-direction:column;font-size:10.5pt;line-height:1.35}
 .cal .mk{color:#F7F2EA}
 .cal .ck{font-weight:600;font-size:8.5pt;letter-spacing:2.4pt;color:#8A6A4C}
 .cal .ch{font-family:"Playfair Display",serif;font-weight:600;font-size:28pt;line-height:1.1;margin:4pt 0 4pt;color:#1E2226}
@@ -132,3 +132,6 @@ ul.st.h li:before{color:#D69C88}
 .cal .tr{height:44pt}
 .cal .tr span{flex:1;height:13pt;margin:0 .8pt;border:1px solid #D9C9B2;border-radius:2.5pt}
 .cal>*{flex-shrink:0}
+
+/* памятка планировщика на одной странице, 03.12.2026 */
+.gd1 h2{font-size:29pt}.gd1 .badge{width:74pt;height:74pt}.gd1 .badge img{width:50pt}.gd1 p,.gd1 li{font-size:14pt;line-height:1.42}.gd1 ul.st li{margin-bottom:7pt}.gd1 .card{padding:13pt 16pt;margin-bottom:10pt}

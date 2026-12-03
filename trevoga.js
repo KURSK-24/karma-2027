@@ -113,9 +113,9 @@
     }
   };
   function linkLib(h, T, tn) {
+    if (h === 1 && typeof V_PER_SELF !== 'undefined' && V_PER_SELF[tn]) return V_PER_SELF[tn];
     var l = HLIB[h] ? LIBS[HLIB[h]] : null;
     if (l && l.lib && l.lib[T] && l.lib[T][tn]) return l.lib[T][tn];
-    if (h === 1 && typeof V_PER_SELF !== 'undefined' && V_PER_SELF[tn]) return V_PER_SELF[tn];
     if (H_EXTRA[h] && H_EXTRA[h][tn]) return H_EXTRA[h][tn];
     return null;
   }
@@ -302,6 +302,7 @@
     };
     function pickHint(nm, map) {
       var low = String(nm || '').toLowerCase();
+      if (low.indexOf('тревога:') === 0) return map[SP] || map.default; // главная сфера важнее связанных
       if (/деньг|долг/.test(low)) return map.money;
       if (/работ|карьер/.test(low)) return map.work;
       if (/отнош/.test(low)) return map.love;
@@ -329,7 +330,7 @@
     var l0Hab = HAB_H[links[0]] || 'Шаг в опорной сфере';
     function cleanTitle(s) { return String(s || '').replace(/\.\s*$/, ''); }
     // страница-инструкция перед планировщиком: что делать на телефоне и на бумаге
-    var x = '<div class="newp">' + mk('guide') + head('ПЛАНИРОВЩИК 2027', 'КАК С ЭТИМ РАБОТАТЬ') +
+    var x = '<div class="newp gd1">' + mk('guide') + head('ПЛАНИРОВЩИК 2027', 'КАК С ЭТИМ РАБОТАТЬ') +
       '<p>Дальше идут 4 инструмента под Вашу дату: <b>Лист целей</b>, <b>Дневник «21 день»</b>, <b>Трекер привычек</b> и <b>Календарь 2027</b>. Главные ориентиры и привычки уже вписаны туда из Вашего разбора</p>' +
       '<div class="card"><div class="pill g">ЕСЛИ ВЫ С ТЕЛЕФОНА (ПЕЧАТАТЬ НЕ ОБЯЗАТЕЛЬНО)</div><ul class="st" style="margin-top:10pt">' +
       '<li><b>Лист целей и Календарь 2027:</b> просто сохраните их скриншотом в альбом «Избранное» на телефоне и открывайте перед покупками, поездками и решениями</li>' +
@@ -337,8 +338,8 @@
       '<li><b>Трекер привычек:</b> Ваши 5 шагов уже вписаны в таблицу. Перенесите их в чеклист Заметок в телефоне или сделайте скрин трекера и ставьте точки встроенным маркером раз в день</li>' +
       '</ul></div>' +
       '<div class="card"><div class="pill d">ЕСЛИ ХОТИТЕ НА БУМАГЕ</div><ul class="st" style="margin-top:10pt">' +
-      '<li>Отправьте на печать только светлые страницы в конце файла (стр. ' + pg('celi') + '-' + pg('cal') + ') на обычной бумаге А4</li>' +
-      '<li>Календарь и трекер удобно повесить на холодильник или положить на стол: когда план перед глазами, про него не забываешь</li>' +
+      '<li>Отправьте на печать только светлые страницы в конце файла (стр. ' + pg('celi') + '-' + pg('trek') + ' и ' + pg('cal') + ') на обычной бумаге А4</li>' +
+      '<li>Календарь и трекер удобно повесить на холодильник или положить на стол: когда план перед глазами, о нём не забываете</li>' +
       '</ul></div></div>';
     // лист целей (крупный шрифт, топ-3 окна + топ-3 тревожных отрезка + главные цели)
     var g = '<div class="gs"><div class="gh ok">★ Окна возможностей: что начинать</div>' +
@@ -430,7 +431,7 @@
         return '<div class="ln ' + it.tone + '"><span>' + MARK[it.tone] + '</span>' + (it.cut ? 'до ' + dm(it.f) : dm(it.s) + '-' + dm(it.f)) + ' <i>' + e(rows[it.ri].main ? 'тревога' : HN[links[it.ri - 1]]) + '</i></div>';
       });
       if (st2.length > 5) lines.push('<div class="ln more">и ещё ' + (st2.length - 5) + ', см. разбор</div>');
-      var cont = go.length ? '<div class="cn">продолжается: ' + go.map(function (it) { return MARK[it.tone]; }).filter(function (v, j, arr) { return arr.indexOf(v) === j; }).join(' ') + '</div>' : '';
+      var cont = go.length && st2.length <= 5 ? '<div class="cn">продолжается: ' + go.map(function (it) { return MARK[it.tone]; }).filter(function (v, j, arr) { return arr.indexOf(v) === j; }).join(' ') + '</div>' : '';
       var free = Math.max(1, 7 - lines.length);
       x += '<div class="mc"><div class="mt">' + MF[mi2] + '</div>' + lines.join('') + cont + new Array(free + 1).join('<div class="nl"></div>') + '</div>';
     }
