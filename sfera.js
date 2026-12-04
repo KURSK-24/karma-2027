@@ -10,6 +10,7 @@
   var dd = (Q.get('d') || '').split('-'), tt = (Q.get('t') || '').split(':'), cn = (Q.get('c') || '').trim().toLowerCase().replace(/ё/g, 'е');
   if (dd.length !== 3 || tt.length !== 2) return fail('Нужны дата и точное время рождения');
   var city = null; CITIES.forEach(function (c) { if (!city && c[0].toLowerCase().replace(/ё/g, 'е') === cn) city = c; });
+  if (!city) { var bl = 0; CITIES.forEach(function (c) { var n = c[0].toLowerCase().replace(/ё/g, 'е'), b = n.split(' (')[0]; if ((n.indexOf(cn + ' (') === 0 || cn.indexOf(b + ' ') === 0 || cn.indexOf(b + ',') === 0) && b.length > bl) { city = c; bl = b.length; } }); }
   if (!city) return fail('Город не найден: ' + Q.get('c'));
   var r = calc(+dd[0], +dd[1], +dd[2], +tt[0], +tt[1], city);
   var O = r.out.filter(function (o) { return o.s.id === SP; })[0], L = LIBS[SP];

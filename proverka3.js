@@ -22,6 +22,7 @@ render = function (r, label) {
   var NM = Q.get('name') || '', a = document.getElementById('d').value.split('-'), t = document.getElementById('t').value.split(':');
   var cn = document.getElementById('c').value.trim().toLowerCase().replace(/ё/g, 'е'), city = null;
   CITIES.forEach(function (c) { if (!city && c[0].toLowerCase().replace(/ё/g, 'е') === cn) city = c; });
+  if (!city) { var bl = 0; CITIES.forEach(function (c) { var n = c[0].toLowerCase().replace(/ё/g, 'е'), b = n.split(' (')[0]; if ((n.indexOf(cn + ' (') === 0 || cn.indexOf(b + ' ') === 0 || cn.indexOf(b + ',') === 0) && b.length > bl) { city = c; bl = b.length; } }); }
   if (Q.get('pdf')) document.body.classList.add('pdf');
   var S = solar(+a[0], +a[1], +a[2], +t[0], +t[1], city), sunH = S.H(S.P.Sun), satH = S.H(S.P.Saturn);
   var h = '<div class="cover"><div class="kick">ПЕРСОНАЛЬНЫЙ ПРОГНОЗ ✦</div><div class="cn">' + NM.toUpperCase() + '</div><div class="ct">Ваш 2027 год: соляр и все сферы</div><div class="meta">' + label.split(' · дома')[0] + '</div><div class="pillc">Оксана Смирнова · астролог</div></div>';

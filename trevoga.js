@@ -13,7 +13,7 @@
   var dd = (Q.get('d') || '').split('-'), tt = (Q.get('t') || '').split(':'), cn = (Q.get('c') || '').trim().toLowerCase().replace(/ё/g, 'е');
   if (dd.length !== 3 || tt.length !== 2) return fail('Нужны дата и точное время рождения');
   var city = null; CITIES.forEach(function (c) { if (!city && c[0].toLowerCase().replace(/ё/g, 'е') === cn) city = c; });
-  if (!city) CITIES.some(function (c) { if (c[0].toLowerCase().replace(/ё/g, 'е').indexOf(cn + ' (') === 0) { city = c; return true; } });
+  if (!city) { var bl = 0; CITIES.forEach(function (c) { var n = c[0].toLowerCase().replace(/ё/g, 'е'), b = n.split(' (')[0]; if ((n.indexOf(cn + ' (') === 0 || cn.indexOf(b + ' ') === 0 || cn.indexOf(b + ',') === 0) && b.length > bl) { city = c; bl = b.length; } }); }
   if (!city) return fail('Город не найден: ' + Q.get('c'));
   var LIBMAP = {money: 'money', work: 'work', love: 'love', home: 'home', rest: 'health', self: null};
   var HLIB = {1: 'health', 2: 'money', 3: 'travel', 4: 'home', 5: 'kids', 6: 'health', 7: 'love', 8: 'money', 9: 'travel', 10: 'work', 11: null, 12: null};
