@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<style>#preview[hidden]{display:none}</style>
+<title>PDF по одной сфере · Оксана Смирнова</title>
+<style>
+:root{color-scheme:light;font-family:Arial,sans-serif;color:#352a2b;background:#f6f1eb}*{box-sizing:border-box}body{margin:0}main{max-width:620px;margin:36px auto;padding:24px}h1{font:34px/1.15 Georgia,serif;margin:8px 0 14px}p{line-height:1.5}.intro{color:#756566}.card{background:#fff;border:1px solid #e3d7ce;border-radius:18px;padding:24px;margin-top:22px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;font-weight:600;margin:16px 0 7px}input,select{width:100%;font:16px Arial,sans-serif;color:#352a2b;background:#fff;padding:13px;border:1px solid #cdbeb8;border-radius:8px}input:focus,select:focus{outline:2px solid #8c3347;outline-offset:2px}button{font:600 16px Arial,sans-serif;border:0;border-radius:10px;padding:15px 20px;cursor:pointer;background:#79283c;color:#fff;margin-top:20px;width:100%}button:disabled{opacity:.5;cursor:wait}.secondary{background:#ede4dd;color:#59363e}.note{font-size:14px;color:#756566}.status{min-height:24px;line-height:1.5;margin:14px 0 0}.status.error{color:#a22029}.actions[hidden],iframe[hidden]{display:none}#preview{display:block;width:min(100%,1000px);height:780px;margin:0 auto 40px;border:1px solid #cdbeb8;background:#111e23}footer{font-size:13px;color:#756566;margin-top:22px}@media(max-width:500px){main{padding:16px;margin:10px auto}.card{padding:18px}.row{grid-template-columns:1fr}h1{font-size:29px}}@media print{main{display:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="note">Оксана Смирнова · служебная страница</p>
+<h1>Прогноз по одной сфере на 2027 год</h1>
+<p class="intro">Введите данные человека и выберите сферу. Готовый прогноз можно сохранить в PDF и отправить лично. Оплата здесь не нужна.</p>
+<form id="form" class="card">
+<label for="name">Имя получателя</label><input id="name" name="name" required maxlength="80" autocomplete="off">
+<div class="row">
+<div><label for="date">Дата рождения</label><input id="date" name="date" type="date" required min="1920-01-01" max="2026-12-31"></div>
+<div><label for="time">Время рождения</label><input id="time" name="time" type="time" required></div>
+</div>
+<label for="city">Город рождения</label><input id="city" name="city" list="cities" required placeholder="Начните вводить название" autocomplete="off"><datalist id="cities"></datalist>
+<label for="sphere">Одна сфера прогноза</label>
+<select id="sphere" name="sphere" required>
+<option value="">Выберите сферу</option><option value="money">Деньги</option><option value="work">Работа</option><option value="love">Отношения</option><option value="home">Семья и жильё</option><option value="kids">Дети</option><option value="health">Здоровье</option><option value="travel">Поездки и обучение</option>
+</select>
+<button id="create" type="submit">Сформировать прогноз</button>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<div id="actions" class="actions" hidden>
+<button id="save" type="button">Сохранить PDF</button>
+<p class="note">Откроется окно печати. В поле «Принтер» выберите «Сохранить как PDF», затем нажмите «Сохранить». Включите печать фоновой графики и отключите колонтитулы браузера. На iPhone используйте меню «Поделиться» → «Печать» и сохраните документ в «Файлы».</p>
+<button id="again" class="secondary" type="button">Сделать прогноз для другого человека</button>
+</div>
+</form>
+<footer>Материалы и расчёт: «Карма 2027», продукт «Одна сфера · 450 ₽». Здесь тот же прогноз без оформления покупки. Предложение личного разбора добавляется последней страницей.</footer>
+</main>
+<iframe id="preview" title="Готовый прогноз для сохранения в PDF" hidden></iframe>
+<script src="proverka-core.js"></script>
+<script>
+'use strict';
+const form=document.getElementById('form'),frame=document.getElementById('preview'),statusBox=document.getElementById('status'),actions=document.getElementById('actions'),create=document.getElementById('create');
+let generation=0,ready=false,reportTitle='';
+const normal=s=>s.trim().toLocaleLowerCase('ru').replace(/ё/g,'е');
+if(typeof CITIES!=='undefined'){
+ const options=document.createDocumentFragment();
+ CITIES.forEach(c=>{const o=document.createElement('option');o.value=c[0];options.appendChild(o)});
+ document.getElementById('cities').appendChild(options);
+}
+function say(text,error=false){statusBox.textContent=text;statusBox.classList.toggle('error',error)}
+function invalidate(){generation++;ready=false;actions.hidden=true;frame.hidden=true;create.disabled=false}
+form.addEventListener('input',invalidate);
+form.addEventListener('change',invalidate);
+function offer(doc){
+ const section=doc.createElement('section');section.id='personal-offer';section.className='newp';
+ section.innerHTML='<div class="kick">ЛИЧНО С ОКСАНОЙ</div><h2 style="font-size:30pt">Ваш полный прогноз<br>на 2027 год</h2><div class="gl"></div>'+
+ '<p>Вы познакомились с прогнозом по одной сфере. Если хотите посмотреть весь год и обсудить свои вопросы, приглашаю на мой личный разбор.</p>'+
+ '<ul class="st"><li>Все семь сфер: деньги, работа, отношения, семья и жильё, дети, здоровье, поездки и обучение.</li><li>Общая картина года по соляру и периоды по транзитам: когда действовать, а когда подстраховаться.</li><li>Компенсаторика: рекомендации, которые помогают проживать напряжённые периоды спокойнее.</li></ul>'+
+ '<p>Я лично разбираю вашу карту и записываю голосовые пояснения на 40–60 минут: связываю сферы между собой и объясняю, что делать именно в вашей ситуации. Вы получаете PDF на весь год, запись и возможность задать вопросы по разбору в переписке.</p>'+
+ '<p><b>Личный прогноз · 7 990 ₽</b></p><p><a href="https://t.me/Karma_Task2027_bot?start=dl-17951754248c491faf315e" style="color:#f1d5b4;text-decoration:underline">Заказать личный прогноз у Оксаны →</a></p>'+
+ '<p>Прогноз можно подарить родным и близким к Новому году. Для подарочного разбора нужны данные рождения получателя. Об оформлении подарка напишите мне: <a href="https://t.me/okssmi" style="color:#f1d5b4">@okssmi</a>.</p>';
+ section.style.cssText='font-size:12.5pt;line-height:1.4';
+ doc.getElementById('res').appendChild(section);
+ doc.querySelectorAll('.pn').forEach(x=>{if(x.textContent.trim()==='··')x.remove()});
+}
+form.addEventListener('submit',async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ const name=document.getElementById('name').value.trim(),date=document.getElementById('date').value,time=document.getElementById('time').value;
+ const rawCity=document.getElementById('city').value.trim(),sp=document.getElementById('sphere').value;
+ if(!name){say('Укажите имя получателя',true);return}
+ const city=typeof CITIES==='undefined'?null:CITIES.find(c=>normal(c[0])===normal(rawCity));
+ if(!city){say('Выберите город из подсказок. Если нужного города нет, сообщите Елене — подставлять другой город не нужно.',true);return}
+ const ticket=++generation;ready=false;actions.hidden=true;frame.hidden=true;create.disabled=true;
+ say('Готовлю прогноз. Обычно это занимает несколько секунд…');
+ const params=new URLSearchParams({d:date,t:time,c:city[0],sp,name});
+ reportTitle='Прогноз-2027-'+name+'-'+document.getElementById('sphere').selectedOptions[0].textContent;
+ const timeout=setTimeout(()=>{if(ticket===generation){create.disabled=false;say('Расчёт занимает больше времени. Нажмите «Сформировать прогноз» ещё раз.',true)}},90000);
+ frame.onload=async()=>{
+  if(ticket!==generation)return;
+  try{
+   const doc=frame.contentDocument,err=doc.getElementById('err');
+   if(err&&err.textContent.trim())throw new Error(err.textContent.trim());
+   if(!doc.body.classList.contains('ready'))throw new Error('Не удалось открыть генератор. Попробуйте ещё раз.');
+   offer(doc);doc.title=reportTitle;
+   await doc.fonts.ready;
+   await Promise.all(Array.from(doc.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true})})));
+   if(ticket!==generation)return;
+   clearTimeout(timeout);ready=true;frame.hidden=false;actions.hidden=false;create.disabled=false;
+   say('Готово. Проверьте имя, данные и выбранную сферу в прогнозе, затем сохраните PDF.');
+  }catch(error){if(ticket===generation){clearTimeout(timeout);create.disabled=false;say(error.message||'Не удалось сформировать прогноз',true)}}
+ };
+ frame.src='sfera.html?'+params.toString();
+});
+document.getElementById('save').addEventListener('click',()=>{if(ready){frame.contentWindow.focus();frame.contentWindow.print()}});
+document.getElementById('again').addEventListener('click',()=>{form.reset();invalidate();say('Введите данные следующего человека');document.getElementById('name').focus();window.scrollTo({top:0,behavior:'smooth'})});
+</script>
+</body>
+</html>
